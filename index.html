@@ -116,9 +116,32 @@
   .yt-box{background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--border); aspect-ratio:16/9; width:100%;}
   .yt-box iframe{width:100%; height:100%; border:0;}
   .yt-placeholder{
-    height:100%; display:flex; align-items:center; justify-content:center;
-    text-align:center; color:var(--text-dim); font-size:1.1rem; line-height:1.6;
+    height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; color:var(--text-dim); font-size:1.1rem; line-height:1.6; gap:24px;
   }
+  /* dağınık / çarpık KARAOKE yazısı */
+  .karaoke-yazi{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    line-height:1; user-select:none;
+  }
+  .karaoke-yazi span{
+    font-family:'Arial Black', 'Segoe UI', sans-serif;
+    font-weight:900; font-size:clamp(2.8rem, 9vw, 6rem);
+    background:linear-gradient(160deg, var(--gold), #b8923f);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 6px 18px rgba(0,0,0,.5);
+    display:inline-block; margin:0 -2px;
+    filter:drop-shadow(0 3px 6px rgba(212,175,90,.25));
+  }
+  /* her harf farklı açı + dikey kayma → dağınık düzen */
+  .karaoke-yazi span:nth-child(1){transform:rotate(-11deg) translateY(10px);}
+  .karaoke-yazi span:nth-child(2){transform:rotate(7deg) translateY(-16px) scale(1.12);}
+  .karaoke-yazi span:nth-child(3){transform:rotate(-6deg) translateY(14px);}
+  .karaoke-yazi span:nth-child(4){transform:rotate(13deg) translateY(-8px) scale(.92);}
+  .karaoke-yazi span:nth-child(5){transform:rotate(-9deg) translateY(18px) scale(1.15);}
+  .karaoke-yazi span:nth-child(6){transform:rotate(9deg) translateY(-14px);}
+  .karaoke-yazi span:nth-child(7){transform:rotate(-13deg) translateY(6px) scale(1.05);}
+  .ph-alt{font-size:1rem; color:var(--text-dim);}
   .video-wrap{position:relative;}
   .btn-fs{
     position:absolute; top:10px; right:10px; z-index:5;
@@ -741,7 +764,12 @@ function renderCal(){
           <button class="btn-fs" id="fsBtn" onclick="toggleFs()">⛶ Tam Ekran</button>
           <div class="yt-box" id="ytBox">
             <div id="ytPlayer"></div>
-            <div class="yt-placeholder" id="ytPlaceholder">🎬<br>Sağdan bir istek seçip <b>Ara & Çal</b> butonuna basın</div>
+            <div class="yt-placeholder" id="ytPlaceholder">
+              <div class="karaoke-yazi">
+                <span>K</span><span>A</span><span>R</span><span>A</span><span>O</span><span>K</span><span>E</span>
+              </div>
+              <div class="ph-alt">🎬 Sağdan bir istek seçip <b>Ara &amp; Çal</b> butonuna basın</div>
+            </div>
           </div>
         </div>
         <div id="ytSearchArea"></div>
