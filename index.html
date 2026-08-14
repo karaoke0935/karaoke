@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karaoke İstek Sistemi</title>
+<style>
+  :root{
+    --bg:#0f0e17;
+    --bg2:#1a1826;
+    --card:#221f33;
+    --card-hover:#2a273f;
+    --gold:#e8b94a;
+    --gold-dim:#a8863a;
+    --green:#4ade80;
+    --red:#f87171;
+    --blue:#60a5fa;
+    --text:#f2f0f7;
+    --text-dim:#9c97b5;
+    --border:#332f4a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(circle at top, var(--bg2), var(--bg));
+    color:var(--text);
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1400px; margin:0 auto; padding:20px;}
+  h1{font-size:1.4rem; color:var(--gold); letter-spacing:.5px;}
+  h1 span{color:var(--text-dim); font-weight:400; font-size:0.85rem;}
+  .top{display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:10px;}
+  .nav{display:flex; gap:8px;}
+  .nav a{
+    color:var(--text-dim); text-decoration:none; font-size:0.8rem;
+    padding:6px 12px; border-radius:20px; border:1px solid var(--border);
+  }
+  .nav a.active{background:var(--gold); color:#1a1710; border-color:var(--gold); font-weight:600;}
+
+  /* HOME */
+  .home-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:40px;}
+  .home-card{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:32px 20px; text-align:center; text-decoration:none; color:var(--text);
+    transition:.15s;
+  }
+  .home-card:hover{background:var(--card-hover); border-color:var(--gold-dim); transform:translateY(-2px);}
+  .home-card .ico{font-size:2.2rem; display:block; margin-bottom:10px;}
+  .home-card b{color:var(--gold); font-size:1.05rem; display:block; margin-bottom:6px;}
+  .home-card small{color:var(--text-dim);}
+
+  /* FORM (İstek Ekranı) */
+  .form-box{
+    max-width:420px; margin:40px auto; background:var(--card);
+    border:1px solid var(--border); border-radius:18px; padding:28px;
+  }
+  .form-box h2{color:var(--gold); margin-bottom:4px; font-size:1.3rem;}
+  .form-box p.hint{color:var(--text-dim); font-size:0.85rem; margin-bottom:20px;}
+  label{display:block; font-size:0.8rem; color:var(--text-dim); margin:14px 0 6px;}
+  input[type=text]{
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg2); color:var(--text); font-size:1rem;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--gold-dim);}
+  button{
+    cursor:pointer; border:none; border-radius:10px; font-weight:600; font-size:0.95rem;
+  }
+  .btn-main{
+    width:100%; margin-top:22px; padding:14px; background:var(--gold); color:#1a1710; font-size:1.05rem;
+  }
+  .btn-main:active{transform:scale(.98);}
+  .btn-main:disabled{opacity:.5; cursor:not-allowed;}
+  .ok-msg{
+    display:none; margin-top:18px; padding:14px; background:rgba(74,222,128,.12);
+    border:1px solid var(--green); color:var(--green); border-radius:10px; font-size:0.9rem; text-align:center;
+  }
+
+  /* ONAY EKRANI */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media(max-width:800px){.cols{grid-template-columns:1fr;}}
+  .col h3{color:var(--gold); font-size:1rem; margin-bottom:12px; display:flex; justify-content:space-between;}
+  .col h3 .count{color:var(--text-dim); font-weight:400;}
+  .list{display:flex; flex-direction:column; gap:10px;}
+  .item{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .item .meta b{display:block; color:var(--text);}
+  .item .meta span{color:var(--text-dim); font-size:0.82rem;}
+  .item .actions{display:flex; gap:6px; flex-shrink:0;}
+  .act-btn{width:34px; height:34px; border-radius:8px; background:var(--bg2); color:var(--text); font-size:0.95rem;}
+  .act-btn.approve{background:rgba(74,222,128,.15); color:var(--green);}
+  .act-btn.reject{background:rgba(248,113,113,.15); color:var(--red);}
+  .sira-badge{
+    width:28px; height:28px; border-radius:50%; background:var(--gold); color:#1a1710;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.8rem; flex-shrink:0;
+  }
+  .empty{color:var(--text-dim); font-size:0.85rem; padding:20px; text-align:center; border:1px dashed var(--border); border-radius:12px;}
+
+  /* ÇALMA EKRANI */
+  .play-layout{display:grid; grid-template-columns:1fr 360px; gap:20px; height:calc(100vh - 110px);}
+  @media(max-width:900px){.play-layout{grid-template-columns:1fr; height:auto;}}
+  .yt-box{background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--border); min-height:320px;}
+  .yt-box iframe{width:100%; height:100%; border:0; min-height:320px;}
+  .yt-placeholder{
+    height:100%; min-height:320px; display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); flex-direction:column; gap:10px; text-align:center; padding:20px;
+  }
+  .queue-box{overflow-y:auto; padding-right:4px;}
+  .queue-item{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:12px; margin-bottom:10px;
+  }
+  .queue-item.playing{border-color:var(--gold); background:var(--card-hover);}
+  .queue-item .row1{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+  .queue-item .meta b{display:block;}
+  .queue-item .meta span{color:var(--text-dim); font-size:0.8rem;}
+  .queue-item .row2{display:flex; gap:6px;}
+  .btn-play{flex:1; padding:9px; background:var(--gold); color:#1a1710;}
+  .btn-done{padding:9px 12px; background:var(--bg2); color:var(--text-dim);}
+  .live-dot{width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; margin-right:6px; animation:pulse 1.5s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .status-row{color:var(--text-dim); font-size:0.78rem; display:flex; align-items:center; margin-bottom:14px;}
+
+  .yt-box{position:relative;}
+  #ytPlayer{width:100%; height:100%; min-height:320px;}
+  #ytPlayer iframe{width:100%; height:100%; min-height:320px; border:0;}
+  .yt-placeholder{position:absolute; inset:0;}
+  .search-panel{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px;}
+  .yt-link-btn{
+    display:inline-block; background:var(--gold); color:#1a1710; text-decoration:none;
+    padding:10px 16px; border-radius:10px; font-weight:600; font-size:0.9rem;
+  }
+  .yt-results{display:flex; flex-direction:column; gap:8px; margin-top:10px; max-height:260px; overflow-y:auto;}
+  .yt-result{display:flex; gap:10px; align-items:center; padding:8px; border-radius:10px; cursor:pointer; border:1px solid var(--border); background:var(--bg2);}
+  .yt-result:hover{border-color:var(--gold-dim); background:var(--card-hover);}
+  .yt-result img{width:60px; height:45px; object-fit:cover; border-radius:6px; flex-shrink:0;}
+  .yt-result-meta b{display:block; font-size:0.85rem; line-height:1.3; color:var(--text);}
+  .yt-result-meta span{color:var(--text-dim); font-size:0.75rem;}
+  .search-panel input{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:0.9rem;}
+
+  .config-warning{
+    background:rgba(248,113,113,.12); border:1px solid var(--red); color:var(--red);
+    padding:14px 18px; border-radius:12px; margin-bottom:20px; font-size:0.85rem; line-height:1.5;
+  }
+  .config-warning code{background:rgba(0,0,0,.3); padding:2px 6px; border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc,
+  query, orderBy, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ============================================================
+// FIREBASE CONFIG — kendi Firebase projenizin bilgilerini girin
+// (Firebase Console > Project Settings > General > Your apps > SDK setup and configuration)
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDhtxkCOwTLIauZtRt0IeSnziXD4UfojVU",
+  authDomain: "karaoke-2ffe7.firebaseapp.com",
+  projectId: "karaoke-2ffe7",
+  storageBucket: "karaoke-2ffe7.firebasestorage.app",
+  messagingSenderId: "16132800781",
+  appId: "1:16132800781:web:a6e8bff94c26d60e6bf044"
+};
+
+// YouTube Data API v3 anahtarı (arama sonuçlarını listelemek için).
+// Google Cloud Console > APIs & Services > Credentials'tan alınır, "YouTube Data API v3" etkinleştirilmeli.
+// Anahtar girilmezse arama listesi çalışmaz ama "YouTube linkini yapıştır" ile yine çalınabilir.
+const YOUTUBE_API_KEY = "AIzaSyCIcQWVqS28Bqk15FY9tyjq4OyTl0LPp98";
+const YT_ARAMA_AKTIF = YOUTUBE_API_KEY !== "BURAYA_YOUTUBE_API_KEY";
+
+const CONFIG_EKSIK = firebaseConfig.apiKey === "BURAYA_API_KEY";
+
+let db;
+if (!CONFIG_EKSIK) {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+}
+
+const COL = "karaoke_istekler";
+const app = document.getElementById('app');
+
+function esc(s){
+  return (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function configWarning(){
+  return `<div class="config-warning">
+    <b>⚠ Firebase yapılandırması eksik.</b><br>
+    Dosyanın en üstündeki <code>firebaseConfig</code> nesnesini kendi Firebase projenizin bilgileriyle doldurun,
+    ardından Firestore'da <code>${COL}</code> koleksiyonu otomatik oluşacaktır.
+  </div>`;
+}
+
+function nav(active){
+  const items = [
+    ['', '🏠 Ana Sayfa'],
+    ['istek', '📝 İstek Ekranı'],
+    ['onay', '✅ Onaylayıcı'],
+    ['cal', '🎤 Çalma Ekranı']
+  ];
+  return `<div class="nav">` + items.map(([h,label]) =>
+    `<a href="#${h}" class="${active===h?'active':''}">${label}</a>`
+  ).join('') + `</div>`;
+}
+
+function render(){
+  const hash = location.hash.replace('#','');
+  if (hash === 'istek') return renderIstek();
+  if (hash === 'onay') return renderOnay();
+  if (hash === 'cal') return renderCal();
+  return renderHome();
+}
+
+// ---------------- HOME ----------------
+function renderHome(){
+  app.innerHTML = `
+    <div class="top">
+      <h1>🎤 Karaoke İstek Sistemi</h1>
+      ${nav('')}
+    </div>
+    ${CONFIG_EKSIK ? configWarning() : ''}
+    <div class="home-grid">
+      <a href="#istek" class="home-card">
+        <span class="ico">📝</span><b>İstek Ekranı</b>
+        <small>Müşteri masasından QR ile açar, isim + sanatçı + parça yazıp gönderir</small>
+      </a>
+      <a href="#onay" class="home-card">
+        <span class="ico">✅</span><b>Onaylayıcı Ekranı</b>
+        <small>Gelen istekleri onaylar/reddeder, onaylı sırayı düzenler</small>
+      </a>
+      <a href="#cal" class="home-card">
+        <span class="ico">🎬</span><b>Çalma Ekranı</b>
+        <small>Sağda sıra, solda YouTube — çal butonuyla karaoke araması yapılır</small>
+      </a>
+    </div>
+  `;
+}
+
+// ---------------- İSTEK EKRANI ----------------
+function renderIstek(){
+  app.innerHTML = `
+    <div class="top"><h1>🎤 Karaoke <span>İstek Ekranı</span></h1>${nav('istek')}</div>
+    ${CONFIG_EKSIK ? configWarning() : ''}
+    <div class="form-box">
+      <h2>Şarkı İsteği Gönder</h2>
+      <p class="hint">İsminizi ve dinlemek istediğiniz şarkıyı yazın, isteğiniz onaya gönderilsin.</p>
+      <form id="istekForm">
+        <label>İsminiz</label>
+        <input type="text" id="fIsim" required placeholder="Adınız">
+        <label>Sanatçı Adı</label>
+        <input type="text" id="fSanatci" required placeholder="Örn: Ferdi Tayfur">
+        <label>Parça Adı</label>
+        <input type="text" id="fParca" required placeholder="Örn: Yalan Dünya">
+        <button type="submit" class="btn-main" id="gonderBtn">İsteği Gönder</button>
+      </form>
+      <div class="ok-msg" id="okMsg">✔ İsteğiniz gönderildi, onay bekleniyor. Başka bir istek daha gönderebilirsiniz.</div>
+    </div>
+  `;
+  const form = document.getElementById('istekForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (CONFIG_EKSIK) { alert('Firebase yapılandırması eksik.'); return; }
+    const btn = document.getElementById('gonderBtn');
+    btn.disabled = true; btn.textContent = 'Gönderiliyor...';
+    try{
+      await addDoc(collection(db, COL), {
+        isim: document.getElementById('fIsim').value.trim(),
+        sanatci: document.getElementById('fSanatci').value.trim(),
+        parca: document.getElementById('fParca').value.trim(),
+        durum: 'bekliyor',
+        sira: null,
+        createdAt: serverTimestamp()
+      });
+      form.reset();
+      document.getElementById('okMsg').style.display = 'block';
+      setTimeout(()=>document.getElementById('okMsg').style.display='none', 4000);
+    }catch(err){
+      alert('Gönderilemedi: ' + err.message);
+    }
+    btn.disabled = false; btn.textContent = 'İsteği Gönder';
+  });
+}
+
+// ---------------- ONAYLAYICI EKRANI ----------------
+function renderOnay(){
+  app.innerHTML = `
+    <div class="top"><h1>🎤 Karaoke <span>Onaylayıcı Ekranı</span></h1>${nav('onay')}</div>
+    ${CONFIG_EKSIK ? configWarning() : ''}
+    <div class="status-row"><span class="live-dot"></span> Canlı senkron</div>
+    <div class="cols">
+      <div class="col">
+        <h3>Bekleyen İstekler <span class="count" id="cBekleyen">0</span></h3>
+        <div class="list" id="listeBekleyen"><div class="empty">Yükleniyor...</div></div>
+      </div>
+      <div class="col">
+        <h3>Onaylı Sıra <span class="count" id="cOnayli">0</span></h3>
+        <div class="list" id="listeOnayli"><div class="empty">Yükleniyor...</div></div>
+      </div>
+    </div>
+  `;
+  if (CONFIG_EKSIK) return;
+
+  onSnapshot(query(collection(db, COL), where('durum','==','bekliyor'), orderBy('createdAt','asc')), snap => {
+    const el = document.getElementById('listeBekleyen');
+    document.getElementById('cBekleyen').textContent = snap.size;
+    if (snap.empty){ el.innerHTML = '<div class="empty">Bekleyen istek yok</div>'; return; }
+    el.innerHTML = '';
+    snap.forEach(d => {
+      const v = d.data();
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `
+        <div class="meta"><b>${esc(v.sanatci)} — ${esc(v.parca)}</b><span>${esc(v.isim)}</span></div>
+        <div class="actions">
+          <button class="act-btn approve" title="Onayla">✓</button>
+          <button class="act-btn reject" title="Reddet">✕</button>
+        </div>`;
+      row.querySelector('.approve').onclick = () => onayla(d.id);
+      row.querySelector('.reject').onclick = () => reddet(d.id);
+      el.appendChild(row);
+    });
+  });
+
+  onSnapshot(query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','asc')), snap => {
+    const el = document.getElementById('listeOnayli');
+    document.getElementById('cOnayli').textContent = snap.size;
+    if (snap.empty){ el.innerHTML = '<div class="empty">Onaylı istek yok</div>'; return; }
+    el.innerHTML = '';
+    const docs = snap.docs;
+    docs.forEach((d, idx) => {
+      const v = d.data();
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `
+        <div class="sira-badge">${idx+1}</div>
+        <div class="meta" style="flex:1"><b>${esc(v.sanatci)} — ${esc(v.parca)}</b><span>${esc(v.isim)}</span></div>
+        <div class="actions">
+          <button class="act-btn" title="Yukarı taşı" ${idx===0?'disabled style="opacity:.3"':''}>↑</button>
+          <button class="act-btn" title="Aşağı taşı" ${idx===docs.length-1?'disabled style="opacity:.3"':''}>↓</button>
+          <button class="act-btn reject" title="Sıradan çıkar">✕</button>
+        </div>`;
+      const btns = row.querySelectorAll('.act-btn');
+      if (idx>0) btns[0].onclick = () => swapSira(docs[idx], docs[idx-1]);
+      if (idx<docs.length-1) btns[1].onclick = () => swapSira(docs[idx], docs[idx+1]);
+      btns[2].onclick = () => reddet(d.id);
+      el.appendChild(row);
+    });
+  });
+}
+
+async function onayla(id){
+  const snap = await new Promise(res => {
+    const unsub = onSnapshot(query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','desc')), s => { unsub(); res(s); });
+  });
+  const maxSira = snap.empty ? 0 : (snap.docs[0].data().sira || 0);
+  await updateDoc(doc(db, COL, id), { durum: 'onaylandi', sira: maxSira + 1 });
+}
+async function reddet(id){
+  await deleteDoc(doc(db, COL, id));
+}
+async function swapSira(dA, dB){
+  const a = dA.data(), b = dB.data();
+  await updateDoc(doc(db, COL, dA.id), { sira: b.sira });
+  await updateDoc(doc(db, COL, dB.id), { sira: a.sira });
+}
+
+// ---------------- ÇALMA EKRANI ----------------
+let playingId = null;
+let ytPlayer = null;
+let ytApiReady = false;
+
+// YouTube IFrame Player API'yi yükle
+function loadYouTubeAPI(){
+  if (window.YT && window.YT.Player){ ytApiReady = true; return; }
+  if (document.getElementById('yt-iframe-api')) return;
+  const tag = document.createElement('script');
+  tag.id = 'yt-iframe-api';
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady = () => { ytApiReady = true; };
+}
+loadYouTubeAPI();
+
+function renderCal(){
+  app.innerHTML = `
+    <div class="top"><h1>🎤 Karaoke <span>Çalma Ekranı</span></h1>${nav('cal')}</div>
+    ${CONFIG_EKSIK ? configWarning() : ''}
+    <div class="play-layout">
+      <div style="display:flex; flex-direction:column; gap:12px; min-height:0;">
+        <div class="yt-box" id="ytBox">
+          <div id="ytPlayer"></div>
+          <div class="yt-placeholder" id="ytPlaceholder">🎬<br>Sağdan bir istek seçip <b>Çal</b> butonuna basın</div>
+        </div>
+        <div id="ytSearchArea"></div>
+      </div>
+      <div class="queue-box">
+        <div class="status-row"><span class="live-dot"></span> Sıra canlı senkron</div>
+        <div id="queueList"><div class="empty">Yükleniyor...</div></div>
+      </div>
+    </div>
+  `;
+  if (CONFIG_EKSIK) return;
+
+  onSnapshot(query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','asc')), snap => {
+    const el = document.getElementById('queueList');
+    if (!el) return;
+    if (snap.empty){ el.innerHTML = '<div class="empty">Sırada istek yok</div>'; return; }
+    el.innerHTML = '';
+    snap.docs.forEach((d, idx) => {
+      const v = d.data();
+      const box = document.createElement('div');
+      box.className = 'queue-item' + (playingId===d.id ? ' playing' : '');
+      box.innerHTML = `
+        <div class="row1">
+          <div class="sira-badge">${idx+1}</div>
+          <div class="meta"><b>${esc(v.sanatci)} — ${esc(v.parca)}</b><span>${esc(v.isim)}</span></div>
+        </div>
+        <div class="row2">
+          <button class="btn-play">🔍 Ara & Çal</button>
+          <button class="btn-done">Tamamlandı</button>
+        </div>`;
+      box.querySelector('.btn-play').onclick = () => aramaBaslat(d.id, v.sanatci, v.parca);
+      box.querySelector('.btn-done').onclick = () => tamamlandi(d.id);
+      el.appendChild(box);
+    });
+  });
+}
+
+// "Ara & Çal" → YouTube'da arama yapıp sonuçları listeler
+async function aramaBaslat(id, sanatci, parca){
+  playingId = id;
+  document.querySelectorAll('.queue-item').forEach(el => el.classList.remove('playing'));
+  const searchArea = document.getElementById('ytSearchArea');
+  const terim = `${sanatci} ${parca} karaoke`;
+
+  if (!YT_ARAMA_AKTIF){
+    // API anahtarı yok → YouTube'da arama linki + manuel video ID girişi
+    searchArea.innerHTML = `
+      <div class="search-panel">
+        <p class="hint">YouTube Data API anahtarı girilmemiş. Aşağıdaki butonla YouTube'da arayın,
+        beğendiğiniz videonun linkini/ID'sini yapıştırıp <b>Çal</b>'a basın.</p>
+        <a class="yt-link-btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(terim)}" target="_blank">▶ YouTube'da "${esc(terim)}" ara</a>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input type="text" id="manualVid" placeholder="YouTube linki veya video ID">
+          <button class="btn-play" style="flex:0 0 auto; padding:9px 16px;" id="manualPlay">Çal</button>
+        </div>
+      </div>`;
+    document.getElementById('manualPlay').onclick = () => {
+      const vid = parseVideoId(document.getElementById('manualVid').value.trim());
+      if (vid) oynat(vid); else alert('Geçerli bir YouTube linki/ID girin.');
+    };
+    return;
+  }
+
+  searchArea.innerHTML = `<div class="search-panel"><p class="hint">🔍 "${esc(terim)}" aranıyor...</p></div>`;
+  try{
+    const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${encodeURIComponent(terim)}&key=${YOUTUBE_API_KEY}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.error){ searchArea.innerHTML = `<div class="search-panel"><p class="hint" style="color:var(--red)">Arama hatası: ${esc(data.error.message)}</p></div>`; return; }
+    if (!data.items || !data.items.length){ searchArea.innerHTML = `<div class="search-panel"><p class="hint">Sonuç bulunamadı.</p></div>`; return; }
+    let html = `<div class="search-panel"><p class="hint">Bir video seçin:</p><div class="yt-results">`;
+    data.items.forEach(it => {
+      const vid = it.id.videoId;
+      const t = esc(it.snippet.title);
+      const thumb = it.snippet.thumbnails.default.url;
+      const ch = esc(it.snippet.channelTitle);
+      html += `<div class="yt-result" data-vid="${vid}">
+        <img src="${thumb}" alt="">
+        <div class="yt-result-meta"><b>${t}</b><span>${ch}</span></div>
+      </div>`;
+    });
+    html += `</div></div>`;
+    searchArea.innerHTML = html;
+    searchArea.querySelectorAll('.yt-result').forEach(r => {
+      r.onclick = () => oynat(r.dataset.vid);
+    });
+  }catch(err){
+    searchArea.innerHTML = `<div class="search-panel"><p class="hint" style="color:var(--red)">Arama başarısız: ${esc(err.message)}</p></div>`;
+  }
+}
+
+function parseVideoId(input){
+  if (!input) return null;
+  // Tam ID (11 karakter)
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+  const m = input.match(/(?:v=|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function oynat(videoId){
+  document.getElementById('ytPlaceholder').style.display = 'none';
+  const mount = document.getElementById('ytPlayer');
+  if (ytApiReady && window.YT && window.YT.Player){
+    if (ytPlayer && ytPlayer.loadVideoById){
+      ytPlayer.loadVideoById(videoId);
+    }else{
+      ytPlayer = new YT.Player('ytPlayer', {
+        videoId,
+        playerVars: { autoplay:1, rel:0, modestbranding:1 },
+        events: { onReady: e => e.target.playVideo() }
+      });
+    }
+  }else{
+    // API henüz hazır değil → basit embed fallback
+    mount.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>`;
+  }
+  // sırayı yeniden çiz (playing highlight için)
+  const q = query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','asc'));
+  // highlight anlık: mevcut kartlara sınıf ekle
+  document.querySelectorAll('.queue-item').forEach(el => el.classList.remove('playing'));
+}
+
+async function tamamlandi(id){
+  await deleteDoc(doc(db, COL, id));
+  if (playingId === id){
+    playingId = null;
+    if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    const ph = document.getElementById('ytPlaceholder');
+    if (ph) ph.style.display = 'flex';
+    const sa = document.getElementById('ytSearchArea');
+    if (sa) sa.innerHTML = '';
+  }
+}
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
