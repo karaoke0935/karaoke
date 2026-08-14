@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0a0a12">
-<title>Karaoke İstek Sistemi</title>
+<title>Sing-UP KARAOKE</title>
 <style>
   :root{
     --bg:#0f0e17;
@@ -19,6 +19,50 @@
     --text:#f2f0f7;
     --text-dim:#9c97b5;
     --border:#332f4a;
+    --tema-grad:linear-gradient(160deg, var(--gold), #b8923f); /* KARAOKE yazısı degradesi */
+  }
+  /* === TEMALAR (canlı renkler) === */
+  /* 1 · Altın (varsayılan) — yukarıdaki :root */
+  /* 2 · Ateş Kırmızısı */
+  body[data-tema="kirmizi"]{
+    --bg:#160c0e; --bg2:#241014; --card:#2c1518; --card-hover:#38191d;
+    --gold:#ff5252; --gold-dim:#c62828; --border:#4a2126; --text-dim:#c99;
+    --tema-grad:linear-gradient(160deg,#ff5252,#ff8a50);
+  }
+  /* 3 · Neon Mor/Pembe */
+  body[data-tema="mor"]{
+    --bg:#120a1f; --bg2:#1e0f33; --card:#281542; --card-hover:#33194f;
+    --gold:#c964ff; --gold-dim:#8e24aa; --border:#3d2359; --text-dim:#b39ddb;
+    --tema-grad:linear-gradient(160deg,#e040fb,#7c4dff);
+  }
+  /* 4 · Okyanus Mavi/Turkuaz */
+  body[data-tema="mavi"]{
+    --bg:#08131c; --bg2:#0d2230; --card:#122b3d; --card-hover:#16374d;
+    --gold:#22d3ee; --gold-dim:#0e7490; --border:#1b3a4d; --text-dim:#8ecdd6;
+    --tema-grad:linear-gradient(160deg,#22d3ee,#3b82f6);
+  }
+  /* 5 · Yeşil Neon */
+  body[data-tema="yesil"]{
+    --bg:#0a1710; --bg2:#0f2618; --card:#143020; --card-hover:#193b28;
+    --gold:#4ade80; --gold-dim:#15803d; --border:#1f4a30; --text-dim:#9ad5ac;
+    --tema-grad:linear-gradient(160deg,#4ade80,#a3e635);
+  }
+  /* 6 · Karışık (rainbow) — vurgu animasyonlu renk döngüsü */
+  body[data-tema="karisik"]{
+    --bg:#0e0d16; --bg2:#191727; --card:#221f33; --card-hover:#2a273f;
+    --gold:#ff6ec7; --gold-dim:#c026d3; --border:#3a2f4f; --text-dim:#b7a9cf;
+    --tema-grad:linear-gradient(90deg,#ff6ec7,#ffd93d,#6bcB77,#4d9dff,#c964ff,#ff6ec7);
+  }
+  @keyframes renkDongu{
+    0%{filter:hue-rotate(0deg);} 100%{filter:hue-rotate(360deg);}
+  }
+  /* karışık temada başlık renk döngüsü */
+  body[data-tema="karisik"] h1{
+    animation:renkDongu 8s linear infinite;
+  }
+  /* karışık temada boş-ekran harfleri: hem süzülme hem renk döngüsü (wrapper ile) */
+  body[data-tema="karisik"] .karaoke-yazi{
+    animation:renkDongu 8s linear infinite;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
@@ -59,6 +103,26 @@
   .home-card .ico{font-size:2.2rem; display:block; margin-bottom:10px;}
   .home-card b{color:var(--gold); font-size:1.05rem; display:block; margin-bottom:6px;}
   .home-card small{color:var(--text-dim);}
+
+  /* === TEMA SEÇİCİ === */
+  .tema-secici{
+    margin-top:36px; text-align:center; padding:22px;
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+  }
+  .tema-baslik{display:block; color:var(--gold); font-weight:600; margin-bottom:16px; font-size:1rem;}
+  .tema-butonlar{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .tema-btn{
+    width:46px; height:46px; border-radius:50%; cursor:pointer;
+    background:var(--p, #888); border:3px solid transparent;
+    box-shadow:0 3px 10px rgba(0,0,0,.35); transition:.15s; position:relative;
+  }
+  .tema-btn:hover{transform:scale(1.12);}
+  .tema-btn.aktif{border-color:var(--text); transform:scale(1.12);}
+  .tema-btn.aktif::after{
+    content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:1.1rem; font-weight:900; text-shadow:0 1px 3px rgba(0,0,0,.6);
+  }
+  .karisik-btn{background:conic-gradient(#ff6ec7,#ffd93d,#6bcB77,#4d9dff,#c964ff,#ff6ec7);}
 
   /* FORM (İstek Ekranı) */
   .form-box{
@@ -119,30 +183,75 @@
     height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; color:var(--text-dim); font-size:1.1rem; line-height:1.6; gap:24px;
   }
-  /* dağınık / çarpık KARAOKE yazısı */
+  /* dağınık / çarpık Sing-UP KARAOKE yazısı — iki satır */
   .karaoke-yazi{
-    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
-    line-height:1; user-select:none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    line-height:1; user-select:none; gap:6px;
   }
+  .ky-satir{display:flex; align-items:center; justify-content:center; flex-wrap:nowrap;}
   .karaoke-yazi span{
     font-family:'Arial Black', 'Segoe UI', sans-serif;
-    font-weight:900; font-size:clamp(2.8rem, 9vw, 6rem);
-    background:linear-gradient(160deg, var(--gold), #b8923f);
+    font-weight:900;
+    background:var(--tema-grad);
     -webkit-background-clip:text; background-clip:text; color:transparent;
     text-shadow:0 6px 18px rgba(0,0,0,.5);
-    display:inline-block; margin:0 -2px;
+    display:inline-block; margin:0 -1px;
     filter:drop-shadow(0 3px 6px rgba(212,175,90,.25));
+    /* animasyon: harfin kendi açısı --r ve kayması --ty korunur, üstüne süzülme biner */
+    transform:rotate(var(--r,0deg)) translateY(var(--ty,0px)) scale(var(--sc,1));
+    animation:harfSuzul 3s ease-in-out infinite;
+    animation-delay:var(--d,0s);
   }
-  /* her harf farklı açı + dikey kayma → dağınık düzen */
-  .karaoke-yazi span:nth-child(1){transform:rotate(-11deg) translateY(10px);}
-  .karaoke-yazi span:nth-child(2){transform:rotate(7deg) translateY(-16px) scale(1.12);}
-  .karaoke-yazi span:nth-child(3){transform:rotate(-6deg) translateY(14px);}
-  .karaoke-yazi span:nth-child(4){transform:rotate(13deg) translateY(-8px) scale(.92);}
-  .karaoke-yazi span:nth-child(5){transform:rotate(-9deg) translateY(18px) scale(1.15);}
-  .karaoke-yazi span:nth-child(6){transform:rotate(9deg) translateY(-14px);}
-  .karaoke-yazi span:nth-child(7){transform:rotate(-13deg) translateY(6px) scale(1.05);}
+  @keyframes harfSuzul{
+    0%,100%{ transform:rotate(var(--r,0deg)) translateY(var(--ty,0px)) scale(var(--sc,1)); }
+    50%    { transform:rotate(var(--r,0deg)) translateY(calc(var(--ty,0px) - 14px)) scale(var(--sc,1)); }
+  }
+  /* üst satır: Sing-UP — biraz küçük, italik hava */
+  .ky-singup span{font-size:clamp(1.6rem, 5vw, 3.4rem); font-style:italic;}
+  .ky-singup span:nth-child(1){--r:-10deg; --ty:6px;  --d:0s;}
+  .ky-singup span:nth-child(2){--r:8deg;   --ty:-8px; --sc:1.1;  --d:.15s;}
+  .ky-singup span:nth-child(3){--r:-6deg;  --ty:9px;  --d:.3s;}
+  .ky-singup span:nth-child(4){--r:11deg;  --ty:-6px; --d:.45s;}
+  .ky-singup span:nth-child(5){--r:-4deg;  --ty:4px;  --sc:.85; --d:.6s;}
+  .ky-singup span:nth-child(6){--r:9deg;   --ty:-9px; --sc:1.08; --d:.75s;}
+  .ky-singup span:nth-child(7){--r:-12deg; --ty:7px;  --d:.9s;}
+  /* alt satır: KARAOKE — büyük, ana vurgu */
+  .ky-karaoke span{font-size:clamp(2.6rem, 8.5vw, 5.6rem);}
+  .ky-karaoke span:nth-child(1){--r:-11deg; --ty:10px;  --d:.2s;}
+  .ky-karaoke span:nth-child(2){--r:7deg;   --ty:-16px; --sc:1.12; --d:.35s;}
+  .ky-karaoke span:nth-child(3){--r:-6deg;  --ty:14px;  --d:.5s;}
+  .ky-karaoke span:nth-child(4){--r:13deg;  --ty:-8px;  --sc:.92; --d:.65s;}
+  .ky-karaoke span:nth-child(5){--r:-9deg;  --ty:18px;  --sc:1.15; --d:.8s;}
+  .ky-karaoke span:nth-child(6){--r:9deg;   --ty:-14px; --d:.95s;}
+  .ky-karaoke span:nth-child(7){--r:-13deg; --ty:6px;   --sc:1.05; --d:1.1s;}
   .ph-alt{font-size:1rem; color:var(--text-dim);}
   .video-wrap{position:relative;}
+  /* video alt kontrol çubuğu */
+  .vid-kontrol{
+    display:flex; align-items:center; gap:10px; margin-top:10px;
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:10px 14px;
+  }
+  .vk-btn{
+    width:40px; height:40px; border-radius:10px; background:var(--bg2); color:var(--text);
+    font-size:1.1rem; cursor:pointer; border:1px solid var(--border); flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .vk-btn:hover{border-color:var(--gold); color:var(--gold);}
+  .vk-btn.ses{width:34px; height:34px; font-size:0.95rem;}
+  .vk-sure{font-size:0.8rem; color:var(--text-dim); font-variant-numeric:tabular-nums; flex:0 0 auto; min-width:38px; text-align:center;}
+  .vk-ses-deger{min-width:30px; text-align:center; color:var(--text); font-size:0.85rem; font-weight:600; flex:0 0 auto;}
+  .vk-bar{
+    flex:1; height:6px; border-radius:4px; cursor:pointer; -webkit-appearance:none; appearance:none;
+    background:var(--border); accent-color:var(--gold);
+  }
+  .vk-bar::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--gold); cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.4);
+  }
+  .vk-bar::-moz-range-thumb{
+    width:16px; height:16px; border:none; border-radius:50%; background:var(--gold); cursor:pointer;
+  }
   .btn-fs{
     position:absolute; top:10px; right:10px; z-index:5;
     background:rgba(0,0,0,.6); color:#fff; border:1px solid rgba(255,255,255,.25);
@@ -161,7 +270,8 @@
     grid-template-columns:1fr 320px; gap:0; padding:0;
     height:100vh; align-items:stretch;
   }
-  .play-layout.fs-mode .play-left{padding:0; justify-content:center; gap:0;}
+  .play-layout.fs-mode .play-left{padding:0; display:flex; flex-direction:column; justify-content:center; gap:0;}
+  .play-layout.fs-mode .video-wrap{display:flex; flex-direction:column; height:100vh;}
   .play-layout.fs-mode .manual-search{display:none;}
   /* tam ekranda arama sonuçları video üzerinde katman olarak açılır */
   .play-layout.fs-mode #ytSearchArea:not(:empty){
@@ -170,7 +280,12 @@
     padding:24px; backdrop-filter:blur(6px);
   }
   .play-layout.fs-mode #ytSearchArea:empty{display:none;}
-  .play-layout.fs-mode .yt-box{border-radius:0; border:none; height:100vh; aspect-ratio:auto;}
+  .play-layout.fs-mode .yt-box{border-radius:0; border:none; flex:1; height:auto; aspect-ratio:auto; min-height:0;}
+  /* tam ekranda kontrol çubuğu altta sabit görünür */
+  .play-layout.fs-mode .vid-kontrol{
+    margin:0; border-radius:0; border:none; border-top:1px solid var(--border);
+    background:rgba(13,13,24,.95); flex:0 0 auto;
+  }
   .play-layout.fs-mode .queue-box{
     max-height:100vh; height:100vh; top:0; border-left:1px solid var(--border);
     padding:20px 12px; background:#0d0d18;
@@ -316,6 +431,7 @@
     border-radius:26px; box-shadow:0 12px 30px rgba(212,175,90,.28);
   }
   .istek-header h1{font-size:1.9rem; color:var(--text); margin-bottom:6px;}
+  .istek-alt{color:var(--gold) !important; font-size:1.05rem !important; font-weight:600; margin-bottom:4px;}
   .istek-header p{color:var(--text-dim); font-size:0.95rem;}
   .istek-bilgi{
     background:rgba(212,175,90,.08); border:1px solid var(--gold-dim); border-radius:14px;
@@ -390,7 +506,7 @@
     .yt-thumb{width:120px;}
     .yt-result-meta b{font-size:0.88rem;}
     .sonuc-head{flex-direction:column; align-items:stretch; gap:8px;}
-    .sonuc-arama{width:100%;}
+    .sonuc-arama{display:none;}
     .sonuc-kapat{width:100%;}
     /* tam ekran butonu mobilde biraz küçük */
     .btn-fs{padding:7px 12px; font-size:0.8rem;}
@@ -479,7 +595,7 @@ function render(){
 function renderHome(){
   app.innerHTML = `
     <div class="top">
-      <h1>🎤 Karaoke İstek Sistemi</h1>
+      <h1>🎤 Sing-UP KARAOKE</h1>
       ${nav('')}
     </div>
     ${CONFIG_EKSIK ? configWarning() : ''}
@@ -497,7 +613,40 @@ function renderHome(){
         <small>Sağda sıra, solda YouTube — çal butonuyla karaoke araması yapılır</small>
       </a>
     </div>
+    <div class="tema-secici">
+      <span class="tema-baslik">🎨 Tema Seç</span>
+      <div class="tema-butonlar">
+        <button class="tema-btn" data-t="altin"   title="Altın"    style="--p:#e8b94a"></button>
+        <button class="tema-btn" data-t="kirmizi" title="Kırmızı"  style="--p:#ff5252"></button>
+        <button class="tema-btn" data-t="mor"     title="Mor"      style="--p:#c964ff"></button>
+        <button class="tema-btn" data-t="mavi"    title="Mavi"     style="--p:#22d3ee"></button>
+        <button class="tema-btn" data-t="yesil"   title="Yeşil"    style="--p:#4ade80"></button>
+        <button class="tema-btn karisik-btn" data-t="karisik" title="Karışık"></button>
+      </div>
+    </div>
   `;
+  temaButonlariBagla();
+}
+
+// ---------------- TEMA ----------------
+const TEMA_KEY = 'karaoke_tema';
+function temaUygula(t){
+  if (t && t !== 'altin') document.body.setAttribute('data-tema', t);
+  else document.body.removeAttribute('data-tema'); // altın = varsayılan :root
+  try{ localStorage.setItem(TEMA_KEY, t || 'altin'); }catch(_){}
+  // aktif buton işareti
+  document.querySelectorAll('.tema-btn').forEach(b =>
+    b.classList.toggle('aktif', b.dataset.t === (t || 'altin')));
+}
+function temaButonlariBagla(){
+  const aktif = temaOku();
+  document.querySelectorAll('.tema-btn').forEach(b => {
+    b.classList.toggle('aktif', b.dataset.t === aktif);
+    b.onclick = () => temaUygula(b.dataset.t);
+  });
+}
+function temaOku(){
+  try{ return localStorage.getItem(TEMA_KEY) || 'altin'; }catch(_){ return 'altin'; }
 }
 
 // ---------------- İSTEK EKRANI (müşteri / mobil) ----------------
@@ -511,7 +660,8 @@ function renderIstek(){
     <div class="istek-page">
       <div class="istek-header">
         <div class="istek-logo">🎤</div>
-        <h1>Şarkı İsteği</h1>
+        <h1>Sing-UP KARAOKE</h1>
+        <p class="istek-alt">Şarkı İsteği</p>
         <p>Dinlemek istediğiniz şarkıyı gönderin</p>
       </div>
       <div class="istek-bilgi">
@@ -621,7 +771,7 @@ function kilitDurumunuGuncelle(){
 // ---------------- ONAYLAYICI EKRANI ----------------
 function renderOnay(){
   app.innerHTML = `
-    <div class="top"><h1>🎤 Karaoke <span>Onaylayıcı Ekranı</span></h1>${nav('onay')}</div>
+    <div class="top"><h1>🎤 Sing-UP KARAOKE <span>Onaylayıcı</span></h1>${nav('onay')}</div>
     ${CONFIG_EKSIK ? configWarning() : ''}
     <div class="status-row"><span class="live-dot"></span> Canlı senkron</div>
     <div class="cols">
@@ -711,6 +861,9 @@ async function swapSira(dA, dB){
 let playingId = null;
 let ytPlayer = null;
 let ytApiReady = false;
+let karaokeSes = 100;        // karaoke videosunun ses seviyesi (0-100)
+let vkTimer = null;          // ilerleme çubuğu güncelleme zamanlayıcısı
+let vkSuruklenerek = false;  // kullanıcı çubuğu sürüklüyor mu
 
 // YouTube IFrame Player API'yi yükle
 function loadYouTubeAPI(){
@@ -752,7 +905,7 @@ document.addEventListener('fullscreenchange', () => {
 
 function renderCal(){
   app.innerHTML = `
-    <div class="top"><h1>🎤 Karaoke <span>Çalma Ekranı</span></h1>${nav('cal')}</div>
+    <div class="top"><h1>🎤 Sing-UP KARAOKE <span>Çalma Ekranı</span></h1>${nav('cal')}</div>
     ${CONFIG_EKSIK ? configWarning() : ''}
     <div class="play-layout">
       <div class="play-left">
@@ -766,10 +919,24 @@ function renderCal(){
             <div id="ytPlayer"></div>
             <div class="yt-placeholder" id="ytPlaceholder">
               <div class="karaoke-yazi">
-                <span>K</span><span>A</span><span>R</span><span>A</span><span>O</span><span>K</span><span>E</span>
+                <div class="ky-satir ky-singup">
+                  <span>S</span><span>i</span><span>n</span><span>g</span><span>-</span><span>U</span><span>P</span>
+                </div>
+                <div class="ky-satir ky-karaoke">
+                  <span>K</span><span>A</span><span>R</span><span>A</span><span>O</span><span>K</span><span>E</span>
+                </div>
               </div>
               <div class="ph-alt">🎬 Sağdan bir istek seçip <b>Ara &amp; Çal</b> butonuna basın</div>
             </div>
+          </div>
+          <div class="vid-kontrol" id="vidKontrol">
+            <button class="vk-btn" id="vkPlayPause" title="Oynat / Duraklat">▶</button>
+            <span class="vk-sure" id="vkSuan">0:00</span>
+            <input type="range" class="vk-bar" id="vkBar" min="0" max="100" value="0" step="0.1">
+            <span class="vk-sure" id="vkToplam">0:00</span>
+            <button class="vk-btn ses" id="vkSesAzalt" title="Sesi azalt">🔉</button>
+            <span class="vk-ses-deger" id="vkSesDeger">100</span>
+            <button class="vk-btn ses" id="vkSesArtir" title="Sesi artır">🔊</button>
           </div>
         </div>
         <div id="ytSearchArea"></div>
@@ -828,6 +995,7 @@ function renderCal(){
   if (fonSonucKapat) fonSonucKapat.onclick = fonSonucKapatFn;
   fonSesGoster();
   fonButonGuncelle();
+  vkKontrolleriBagla(); // video alt kontrol çubuğu
 
   onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), snap => {
     const el = document.getElementById('queueList');
@@ -1142,6 +1310,67 @@ window.sonucAra = function(){
   if (terim) youtubeAra(terim);
 };
 
+// ===== VİDEO KONTROL ÇUBUĞU =====
+function vkKontrolleriBagla(){
+  const pp = document.getElementById('vkPlayPause');
+  const bar = document.getElementById('vkBar');
+  const sesAz = document.getElementById('vkSesAzalt');
+  const sesArt = document.getElementById('vkSesArtir');
+  if (pp) pp.onclick = vkPlayPause;
+  if (sesAz) sesAz.onclick = () => vkSesDegistir(-10);
+  if (sesArt) sesArt.onclick = () => vkSesDegistir(+10);
+  if (bar){
+    bar.addEventListener('input', () => { vkSuruklenerek = true; });
+    bar.addEventListener('change', () => {
+      if (ytPlayer && ytPlayer.getDuration){
+        const sure = ytPlayer.getDuration() * (bar.value/100);
+        ytPlayer.seekTo(sure, true);
+      }
+      vkSuruklenerek = false;
+    });
+  }
+  vkSesGoster();
+}
+function vkPlayPause(){
+  if (!ytPlayer || !ytPlayer.getPlayerState) return;
+  const s = ytPlayer.getPlayerState();
+  if (s === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+  else ytPlayer.playVideo();
+}
+function vkSesDegistir(delta){
+  karaokeSes = Math.max(0, Math.min(100, karaokeSes + delta));
+  if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(karaokeSes);
+  vkSesGoster();
+}
+function vkSesGoster(){
+  const d = document.getElementById('vkSesDeger');
+  if (d) d.textContent = karaokeSes;
+}
+function vkPlayPauseIkon(){
+  const pp = document.getElementById('vkPlayPause');
+  if (!pp || !ytPlayer || !ytPlayer.getPlayerState) return;
+  pp.textContent = (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ? '⏸' : '▶';
+}
+function vkSureBicim(sn){
+  if (!sn || isNaN(sn)) return '0:00';
+  const d = Math.floor(sn/60), s = Math.floor(sn%60);
+  return d + ':' + s.toString().padStart(2,'0');
+}
+function vkIlerlemeBaslat(){
+  if (vkTimer) clearInterval(vkTimer);
+  vkTimer = setInterval(() => {
+    if (!ytPlayer || !ytPlayer.getCurrentTime || !ytPlayer.getDuration) return;
+    const suan = ytPlayer.getCurrentTime();
+    const toplam = ytPlayer.getDuration();
+    const bar = document.getElementById('vkBar');
+    const es = document.getElementById('vkSuan');
+    const et = document.getElementById('vkToplam');
+    if (bar && toplam > 0 && !vkSuruklenerek) bar.value = (suan/toplam)*100;
+    if (es) es.textContent = vkSureBicim(suan);
+    if (et) et.textContent = vkSureBicim(toplam);
+  }, 500);
+}
+
 function oynat(videoId){
   document.getElementById('ytPlaceholder').style.display = 'none';
   const mount = document.getElementById('ytPlayer');
@@ -1149,12 +1378,18 @@ function oynat(videoId){
   if (ytApiReady && window.YT && window.YT.Player){
     if (ytPlayer && ytPlayer.loadVideoById){
       ytPlayer.loadVideoById(videoId);
+      if (ytPlayer.setVolume) ytPlayer.setVolume(karaokeSes);
+      vkIlerlemeBaslat();
     }else{
       ytPlayer = new YT.Player('ytPlayer', {
         videoId,
         playerVars: { autoplay:1, rel:0, modestbranding:1 },
         events: {
-          onReady: e => e.target.playVideo(),
+          onReady: e => {
+            e.target.setVolume(karaokeSes);
+            e.target.playVideo();
+            vkIlerlemeBaslat();
+          },
           onStateChange: e => {
             // karaoke bitince fonu yavaşça geri aç
             if (e.data === YT.PlayerState.ENDED){ fonAc(); }
@@ -1162,6 +1397,7 @@ function oynat(videoId){
             if (e.data === YT.PlayerState.PAUSED){ fonAc(); }
             // karaoke oynuyor/devam ederse fonu kıs
             if (e.data === YT.PlayerState.PLAYING){ fonKis(); }
+            vkPlayPauseIkon(); // alt çubuk play/pause ikonunu güncelle
           }
         }
       });
@@ -1194,6 +1430,8 @@ async function tamamlandi(id){
 }
 
 window.addEventListener('hashchange', render);
+// kayıtlı temayı sayfa açılışında uygula (tüm ekranlarda geçerli)
+temaUygula(temaOku());
 render();
 </script>
 </body>
