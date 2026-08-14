@@ -98,20 +98,42 @@
   .empty{color:var(--text-dim); font-size:0.85rem; padding:20px; text-align:center; border:1px dashed var(--border); border-radius:12px;}
 
   /* ÇALMA EKRANI */
-  .play-layout{display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start;}
+  .play-layout{display:grid; grid-template-columns:1fr 300px; gap:16px; align-items:start;}
   @media(max-width:900px){.play-layout{grid-template-columns:1fr;}}
-  /* sol sütun: büyük video + altında arama sonuçları, kendi içinde kayar */
-  .play-left{display:flex; flex-direction:column; gap:14px; min-width:0;}
+  /* sol sütun: büyük video + altında arama sonuçları */
+  .play-left{display:flex; flex-direction:column; gap:12px; min-width:0;}
   .yt-box{background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--border); aspect-ratio:16/9; width:100%;}
   .yt-box iframe{width:100%; height:100%; border:0;}
   .yt-placeholder{
     height:100%; display:flex; align-items:center; justify-content:center;
     text-align:center; color:var(--text-dim); font-size:1.1rem; line-height:1.6;
   }
-  /* sağ liste: ekranda sabit kalsın, kaydırınca kaybolmasın */
+  .video-wrap{position:relative;}
+  .btn-fs{
+    position:absolute; top:10px; right:10px; z-index:5;
+    background:rgba(0,0,0,.6); color:#fff; border:1px solid rgba(255,255,255,.25);
+    padding:8px 14px; border-radius:10px; font-size:0.85rem; cursor:pointer;
+    display:flex; align-items:center; gap:6px; backdrop-filter:blur(4px);
+  }
+  .btn-fs:hover{background:rgba(0,0,0,.8);}
+  /* sağ liste: ekranda sabit kalsın */
   .queue-box{
     position:sticky; top:16px; align-self:start;
     max-height:calc(100vh - 90px); overflow-y:auto; padding-right:4px;
+  }
+  /* TAM EKRAN MODU: video solda dev + liste sağda görünür kalır */
+  .play-layout.fs-mode{
+    position:fixed; inset:0; z-index:9999; background:#0a0a12;
+    grid-template-columns:1fr 320px; gap:0; padding:0;
+    height:100vh; align-items:stretch;
+  }
+  .play-layout.fs-mode .play-left{padding:0; justify-content:center; gap:0;}
+  .play-layout.fs-mode .manual-search,
+  .play-layout.fs-mode #ytSearchArea{display:none;}
+  .play-layout.fs-mode .yt-box{border-radius:0; border:none; height:100vh; aspect-ratio:auto;}
+  .play-layout.fs-mode .queue-box{
+    max-height:100vh; height:100vh; top:0; border-left:1px solid var(--border);
+    padding:20px 12px; background:#0d0d18;
   }
   .queue-item{
     background:var(--card); border:1px solid var(--border); border-radius:12px;
@@ -420,6 +442,32 @@ function loadYouTubeAPI(){
 }
 loadYouTubeAPI();
 
+// Kendi tam ekran modumuz: video solda dev, liste sağda görünür kalır
+window.toggleFs = function toggleFs(){
+  const layout = document.querySelector('.play-layout');
+  const btn = document.getElementById('fsBtn');
+  if (!layout) return;
+  const active = layout.classList.toggle('fs-mode');
+  if (btn) btn.innerHTML = active ? '✕ Çıkış' : '⛶ Tam Ekran';
+  // tarayıcının gerçek tam ekranını da tetikle (adres çubuğu vs. gizlensin)
+  if (active){
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  }else{
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  }
+}
+// ESC veya tarayıcı tam ekrandan çıkınca modumuzu da kapat
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement){
+    const layout = document.querySelector('.play-layout.fs-mode');
+    if (layout){
+      layout.classList.remove('fs-mode');
+      const btn = document.getElementById('fsBtn');
+      if (btn) btn.innerHTML = '⛶ Tam Ekran';
+    }
+  }
+});
+
 function renderCal(){
   app.innerHTML = `
     <div class="top"><h1>🎤 Karaoke <span>Çalma Ekranı</span></h1>${nav('cal')}</div>
@@ -430,9 +478,12 @@ function renderCal(){
           <input type="text" id="elleArama" placeholder="🔍 Sanatçı ve parça yazın (otomatik 'karaoke' eklenir)">
           <button class="btn-search" id="elleAramaBtn">Ara</button>
         </div>
-        <div class="yt-box" id="ytBox">
-          <div id="ytPlayer"></div>
-          <div class="yt-placeholder" id="ytPlaceholder">🎬<br>Sağdan bir istek seçip <b>Çal</b> butonuna basın</div>
+        <div class="video-wrap">
+          <button class="btn-fs" id="fsBtn" onclick="toggleFs()">⛶ Tam Ekran</button>
+          <div class="yt-box" id="ytBox">
+            <div id="ytPlayer"></div>
+            <div class="yt-placeholder" id="ytPlaceholder">🎬<br>Sağdan bir istek seçip <b>Ara & Çal</b> butonuna basın</div>
+          </div>
         </div>
         <div id="ytSearchArea"></div>
       </div>
