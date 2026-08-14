@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a12">
 <title>Karaoke İstek Sistemi</title>
 <style>
   :root{
@@ -192,6 +193,54 @@
     padding:14px 18px; border-radius:12px; margin-bottom:20px; font-size:0.85rem; line-height:1.5;
   }
   .config-warning code{background:rgba(0,0,0,.3); padding:2px 6px; border-radius:4px;}
+
+  /* ===== MÜŞTERİ MODU: sadece istek ekranı, nav gizli ===== */
+  body.musteri-mode .wrap{max-width:480px; padding:0;}
+  .istek-page{
+    min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+    justify-content:center; padding:24px 20px 40px; gap:8px;
+  }
+  .istek-header{text-align:center; margin-bottom:18px;}
+  .istek-logo{
+    font-size:3rem; width:88px; height:88px; margin:0 auto 14px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg, var(--gold), var(--gold-dim));
+    border-radius:26px; box-shadow:0 12px 30px rgba(212,175,90,.28);
+  }
+  .istek-header h1{font-size:1.9rem; color:var(--text); margin-bottom:6px;}
+  .istek-header p{color:var(--text-dim); font-size:0.95rem;}
+  .istek-card{
+    background:var(--card); border:1px solid var(--border); border-radius:20px;
+    padding:24px 20px; box-shadow:0 10px 40px rgba(0,0,0,.35);
+  }
+  .istek-card label{display:block; color:var(--text-dim); font-size:0.85rem; margin:16px 0 7px; font-weight:500;}
+  .istek-card label:first-child{margin-top:0;}
+  .istek-card input{
+    width:100%; padding:16px; border-radius:14px; border:1px solid var(--border);
+    background:var(--bg2); color:var(--text); font-size:1.05rem; -webkit-appearance:none;
+  }
+  .istek-card input:focus{outline:none; border-color:var(--gold); background:var(--bg);}
+  .istek-card .btn-main{
+    width:100%; margin-top:26px; padding:18px; font-size:1.15rem; border-radius:14px;
+    background:linear-gradient(145deg, var(--gold), var(--gold-dim)); color:#1a1710; font-weight:700;
+  }
+  .istek-page .ok-msg{
+    display:none; text-align:center; margin-top:18px; padding:18px;
+    background:rgba(74,222,128,.12); border:1px solid var(--green); border-radius:14px;
+    color:var(--green); font-size:1.05rem; font-weight:600; line-height:1.5;
+  }
+  .istek-page .ok-msg small{display:block; margin-top:6px; color:var(--text-dim); font-weight:400; font-size:0.82rem;}
+
+  /* ===== ONAY EKRANI MOBİL ===== */
+  @media(max-width:760px){
+    .cols{grid-template-columns:1fr !important; gap:14px;}
+    .top{flex-direction:column; align-items:flex-start; gap:12px;}
+    .nav{flex-wrap:wrap; width:100%;}
+    .nav a{flex:1; text-align:center; min-width:calc(50% - 6px); font-size:0.82rem; padding:10px 8px;}
+    .item{padding:14px;}
+    .act-btn{width:44px; height:44px; font-size:1.2rem;}
+    h1{font-size:1.4rem;}
+  }
 </style>
 </head>
 <body>
@@ -259,6 +308,7 @@ function nav(active){
 }
 
 function render(){
+  document.body.classList.remove('musteri-mode');
   const hash = location.hash.replace('#','');
   if (hash === 'istek') return renderIstek();
   if (hash === 'onay') return renderOnay();
@@ -291,24 +341,29 @@ function renderHome(){
   `;
 }
 
-// ---------------- İSTEK EKRANI ----------------
+// ---------------- İSTEK EKRANI (müşteri / mobil) ----------------
 function renderIstek(){
+  document.body.classList.add('musteri-mode');
   app.innerHTML = `
-    <div class="top"><h1>🎤 Karaoke <span>İstek Ekranı</span></h1>${nav('istek')}</div>
-    ${CONFIG_EKSIK ? configWarning() : ''}
-    <div class="form-box">
-      <h2>Şarkı İsteği Gönder</h2>
-      <p class="hint">İsminizi ve dinlemek istediğiniz şarkıyı yazın, isteğiniz onaya gönderilsin.</p>
-      <form id="istekForm">
-        <label>İsminiz</label>
-        <input type="text" id="fIsim" required placeholder="Adınız">
-        <label>Sanatçı Adı</label>
-        <input type="text" id="fSanatci" required placeholder="Örn: Ferdi Tayfur">
-        <label>Parça Adı</label>
-        <input type="text" id="fParca" required placeholder="Örn: Yalan Dünya">
-        <button type="submit" class="btn-main" id="gonderBtn">İsteği Gönder</button>
-      </form>
-      <div class="ok-msg" id="okMsg">✔ İsteğiniz gönderildi, onay bekleniyor. Başka bir istek daha gönderebilirsiniz.</div>
+    <div class="istek-page">
+      <div class="istek-header">
+        <div class="istek-logo">🎤</div>
+        <h1>Şarkı İsteği</h1>
+        <p>Dinlemek istediğiniz şarkıyı gönderin</p>
+      </div>
+      ${CONFIG_EKSIK ? configWarning() : ''}
+      <div class="istek-card">
+        <form id="istekForm">
+          <label>İsminiz</label>
+          <input type="text" id="fIsim" required autocomplete="off" placeholder="Adınız">
+          <label>Sanatçı Adı</label>
+          <input type="text" id="fSanatci" required autocomplete="off" placeholder="Örn: Ferdi Tayfur">
+          <label>Parça Adı</label>
+          <input type="text" id="fParca" required autocomplete="off" placeholder="Örn: Yalan Dünya">
+          <button type="submit" class="btn-main" id="gonderBtn">🎶 İsteği Gönder</button>
+        </form>
+      </div>
+      <div class="ok-msg" id="okMsg">✔ İsteğiniz gönderildi!<br><small>Onaylandığında sıraya alınacak. Başka istek de gönderebilirsiniz.</small></div>
     </div>
   `;
   const form = document.getElementById('istekForm');
@@ -326,13 +381,17 @@ function renderIstek(){
         sira: null,
         createdAt: serverTimestamp()
       });
-      form.reset();
-      document.getElementById('okMsg').style.display = 'block';
-      setTimeout(()=>document.getElementById('okMsg').style.display='none', 4000);
+      // isim kalsın, sadece şarkı alanlarını temizle → arka arkaya istek kolay
+      document.getElementById('fSanatci').value = '';
+      document.getElementById('fParca').value = '';
+      const ok = document.getElementById('okMsg');
+      ok.style.display = 'block';
+      ok.scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(()=>{ok.style.display='none';}, 4000);
     }catch(err){
       alert('Gönderilemedi: ' + err.message);
     }
-    btn.disabled = false; btn.textContent = 'İsteği Gönder';
+    btn.disabled = false; btn.textContent = '🎶 İsteği Gönder';
   });
 }
 
