@@ -172,6 +172,21 @@
   }
   .fon-btn:hover{border-color:var(--gold); color:var(--gold);}
   .fon-btn.add{background:var(--gold); color:#1a1710; border-color:var(--gold);}
+  .fon-btn.ses{width:32px; height:32px; font-size:0.9rem;}
+  .fon-ses-deger{
+    min-width:28px; text-align:center; color:var(--text); font-size:0.85rem;
+    font-weight:600; font-variant-numeric:tabular-nums;
+  }
+  .fon-sonuc-wrap{margin-top:6px;}
+  .fon-sonuc-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:6px 2px 8px; font-size:0.8rem; color:var(--text-dim);
+  }
+  .fon-sonuc-kapat{
+    background:var(--bg2); color:var(--text); border:1px solid var(--border);
+    width:26px; height:26px; border-radius:7px; cursor:pointer; font-size:0.8rem;
+  }
+  .fon-sonuc-kapat:hover{border-color:var(--red); color:var(--red);}
   .fon-liste{max-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
   .fon-empty{color:var(--text-dim); font-size:0.82rem; text-align:center; padding:14px 0;}
   .fon-item{
@@ -189,7 +204,7 @@
   }
   .fon-ekle input:focus{outline:none; border-color:var(--gold);}
   .fon-hint{color:var(--text-dim); font-size:0.8rem; padding:8px 2px;}
-  .fon-sonuc-liste{display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:200px; overflow-y:auto;}
+  .fon-sonuc-liste{display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; padding-right:2px;}
   .fon-sonuc{
     display:flex; align-items:center; gap:8px; padding:6px; border-radius:9px;
     background:var(--bg2); border:1px solid var(--border); font-size:0.8rem;
@@ -269,6 +284,16 @@
   }
   .istek-header h1{font-size:1.9rem; color:var(--text); margin-bottom:6px;}
   .istek-header p{color:var(--text-dim); font-size:0.95rem;}
+  .istek-bilgi{
+    background:rgba(212,175,90,.08); border:1px solid var(--gold-dim); border-radius:14px;
+    padding:14px 16px; margin-bottom:18px; display:flex; flex-direction:column; gap:8px;
+  }
+  .bilgi-satir{
+    display:flex; align-items:center; gap:10px; color:var(--text);
+    font-size:0.9rem; line-height:1.4;
+  }
+  .bilgi-satir span{font-size:1.1rem; flex:0 0 auto;}
+  .bilgi-satir b{color:var(--gold);}
   .istek-card{
     background:var(--card); border:1px solid var(--border); border-radius:20px;
     padding:24px 20px; box-shadow:0 10px 40px rgba(0,0,0,.35);
@@ -311,6 +336,36 @@
     .item{padding:14px;}
     .act-btn{width:44px; height:44px; font-size:1.2rem;}
     h1{font-size:1.4rem;}
+
+    /* ===== ÇALMA EKRANI MOBİL ===== */
+    .play-layout{grid-template-columns:1fr; gap:14px;}
+    /* mobilde liste sabit değil, video altında normal aksın */
+    .queue-box{position:static; max-height:none;}
+    /* video üstte kalsın, kolay erişim için */
+    .play-left{gap:12px;}
+    .manual-search{flex-direction:column; gap:8px;}
+    .manual-search input{font-size:1rem; padding:14px;}
+    .btn-search{padding:12px; width:100%;}
+    /* büyük dokunmatik sıra butonları */
+    .queue-item .btn-play, .queue-item .btn-done{padding:12px; font-size:0.95rem;}
+    /* fon paneli dokunma dostu */
+    .fon-btn{width:42px; height:42px; font-size:1.1rem;}
+    .fon-btn.ses{width:38px; height:38px;}
+    .fon-liste{max-height:150px;}
+    .fon-ekle input{font-size:0.95rem; padding:12px;}
+    /* arama sonuç kartları mobilde daha kompakt */
+    .yt-thumb{width:120px;}
+    .yt-result-meta b{font-size:0.88rem;}
+    .sonuc-head{flex-direction:column; align-items:stretch; gap:8px;}
+    .sonuc-arama{width:100%;}
+    .sonuc-kapat{width:100%;}
+    /* tam ekran butonu mobilde biraz küçük */
+    .btn-fs{padding:7px 12px; font-size:0.8rem;}
+    /* tam ekran modu mobilde: alt alta (video üstte, liste altta) */
+    .play-layout.fs-mode{grid-template-columns:1fr; grid-template-rows:auto 1fr; overflow-y:auto;}
+    .play-layout.fs-mode .yt-box{height:auto; aspect-ratio:16/9;}
+    .play-layout.fs-mode .queue-box{height:auto; max-height:none; border-left:none; border-top:1px solid var(--border);}
+    .play-layout.fs-mode #ytSearchArea:not(:empty){width:100%; padding:16px;}
   }
 </style>
 </head>
@@ -425,6 +480,10 @@ function renderIstek(){
         <div class="istek-logo">🎤</div>
         <h1>Şarkı İsteği</h1>
         <p>Dinlemek istediğiniz şarkıyı gönderin</p>
+      </div>
+      <div class="istek-bilgi">
+        <div class="bilgi-satir"><span>🎶</span> İsteğiniz sıraya alınır ve sırası gelince çalınır.</div>
+        <div class="bilgi-satir"><span>⏱️</span> Her <b>8 dakikada bir</b> yeni istek gönderebilirsiniz.</div>
       </div>
       ${CONFIG_EKSIK ? configWarning() : ''}
       <div class="istek-card">
@@ -683,7 +742,9 @@ function renderCal(){
             <span>🎵 Fon Müziği <small id="fonSayac">(0)</small></span>
             <div class="fon-ctrl">
               <button class="fon-btn" id="fonBaslaBtn" title="Başlat / Durdur">▶</button>
-              <button class="fon-btn" id="fonSesBtn" title="Sesi aç/kapat">🔊</button>
+              <button class="fon-btn ses" id="fonSesAzalt" title="Sesi azalt">🔉</button>
+              <span class="fon-ses-deger" id="fonSesDeger">60</span>
+              <button class="fon-btn ses" id="fonSesArtir" title="Sesi artır">🔊</button>
             </div>
           </div>
           <div class="fon-liste" id="fonListe"><div class="fon-empty">Henüz fon şarkısı yok</div></div>
@@ -691,7 +752,13 @@ function renderCal(){
             <input type="text" id="fonArama" placeholder="Fon şarkısı ara veya YouTube linki yapıştır">
             <button class="fon-btn add" id="fonEkleBtn">＋</button>
           </div>
-          <div id="fonAramaSonuc"></div>
+          <div class="fon-sonuc-wrap" id="fonSonucWrap">
+            <div class="fon-sonuc-head" id="fonSonucHead" style="display:none;">
+              <span id="fonSonucBaslik">Arama sonuçları</span>
+              <button class="fon-sonuc-kapat" id="fonSonucKapat" title="Kapat">✕</button>
+            </div>
+            <div id="fonAramaSonuc"></div>
+          </div>
         </div>
         <div class="status-row"><span class="live-dot"></span> Sıra canlı senkron</div>
         <div id="queueList"><div class="empty">Yükleniyor...</div></div>
@@ -710,13 +777,18 @@ function renderCal(){
   fonListe = []; fonSirasi = []; fonIndex = 0; fonAktif = false; // her açılışta boş başla
   fonListeCiz();
   const fonBaslaBtn = document.getElementById('fonBaslaBtn');
-  const fonSesBtn = document.getElementById('fonSesBtn');
   const fonEkleBtn = document.getElementById('fonEkleBtn');
   const fonArama = document.getElementById('fonArama');
+  const fonSesAzalt = document.getElementById('fonSesAzalt');
+  const fonSesArtir = document.getElementById('fonSesArtir');
+  const fonSonucKapat = document.getElementById('fonSonucKapat');
   if (fonBaslaBtn) fonBaslaBtn.onclick = () => { fonAktif ? fonDurdur() : fonBaslat(); };
-  if (fonSesBtn) fonSesBtn.onclick = fonSesToggle;
+  if (fonSesAzalt) fonSesAzalt.onclick = () => fonSesDegistir(-10);
+  if (fonSesArtir) fonSesArtir.onclick = () => fonSesDegistir(+10);
   if (fonEkleBtn) fonEkleBtn.onclick = fonAramaYap;
   if (fonArama) fonArama.addEventListener('keydown', e => { if (e.key === 'Enter') fonAramaYap(); });
+  if (fonSonucKapat) fonSonucKapat.onclick = fonSonucKapatFn;
+  fonSesGoster();
   fonButonGuncelle();
 
   onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), snap => {
@@ -833,11 +905,10 @@ function parseVideoId(input){
 let fonListe = [];          // {id, baslik} — her açılışta boş
 let fonPlayer = null;
 let fonAktif = false;       // kullanıcı Başlat'a bastı mı
-let fonSesli = true;        // ses açık mı
 let fonSirasi = [];         // shuffle sırası (id listesi)
 let fonIndex = 0;
 let fadeTimer = null;
-const FON_SES = 60;         // fon normal ses seviyesi (0-100)
+let fonSesSeviye = 60;       // ayarlanabilir fon ses seviyesi (0-100)
 
 function fonPlayerKur(){
   if (fonPlayer || !(window.YT && window.YT.Player)) return;
@@ -845,7 +916,7 @@ function fonPlayerKur(){
     height:'1', width:'1',
     playerVars:{ autoplay:0, controls:0 },
     events:{
-      onReady: () => { fonPlayer.setVolume(FON_SES); },
+      onReady: () => { fonPlayer.setVolume(fonSesSeviye); },
       onStateChange: (e) => {
         // fon şarkısı bitince sıradaki fona geç
         if (e.data === YT.PlayerState.ENDED && fonAktif){ fonSonraki(); }
@@ -870,6 +941,16 @@ function fonBaslat(){
   fonAktif = true;
   fonCurrentCal();
   fonButonGuncelle();
+  fonSonucKapatFn(); // başlayınca arama sonuç listesini topla
+}
+// fon arama sonuç panelini kapat/topla
+function fonSonucKapatFn(){
+  const sonuc = document.getElementById('fonAramaSonuc');
+  const head = document.getElementById('fonSonucHead');
+  const arama = document.getElementById('fonArama');
+  if (sonuc) sonuc.innerHTML = '';
+  if (head) head.style.display = 'none';
+  if (arama) arama.value = '';
 }
 function fonDurdur(){
   fonAktif = false;
@@ -880,7 +961,7 @@ function fonCurrentCal(){
   if (!fonPlayer || !fonSirasi.length) return;
   const vid = fonSirasi[fonIndex % fonSirasi.length];
   fonPlayer.loadVideoById(vid);
-  fonPlayer.setVolume(fonSesli ? FON_SES : 0);
+  fonPlayer.setVolume(fonSesSeviye);
   fonPlayer.playVideo();
   fonListeVurgu(vid);
 }
@@ -893,7 +974,7 @@ function fonSonraki(){
 // Karaoke başlayınca fonu yavaşça kıs
 function fonKis(){
   if (!fonPlayer || !fonAktif) return;
-  fade(fonPlayer.getVolume ? fonPlayer.getVolume() : FON_SES, 0, 1500, v => {
+  fade(fonPlayer.getVolume ? fonPlayer.getVolume() : fonSesSeviye, 0, 1500, v => {
     if (fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(v);
   }, () => { if (fonPlayer && fonPlayer.pauseVideo) fonPlayer.pauseVideo(); });
 }
@@ -901,8 +982,7 @@ function fonKis(){
 function fonAc(){
   if (!fonPlayer || !fonAktif) return;
   if (fonPlayer.playVideo) fonPlayer.playVideo();
-  const hedef = fonSesli ? FON_SES : 0;
-  fade(0, hedef, 1500, v => {
+  fade(0, fonSesSeviye, 1500, v => {
     if (fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(v);
   });
 }
@@ -918,17 +998,21 @@ function fade(from, to, sure, adim, bitince){
   }, 60);
 }
 
-function fonSesToggle(){
-  fonSesli = !fonSesli;
-  if (fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(fonSesli ? FON_SES : 0);
-  fonButonGuncelle();
+// ses seviyesini +/- değiştir (0-100 arası)
+function fonSesDegistir(delta){
+  fonSesSeviye = Math.max(0, Math.min(100, fonSesSeviye + delta));
+  // fade sırasında değilse anında uygula
+  if (!fadeTimer && fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(fonSesSeviye);
+  fonSesGoster();
+}
+function fonSesGoster(){
+  const d = document.getElementById('fonSesDeger');
+  if (d) d.textContent = fonSesSeviye;
 }
 
 function fonButonGuncelle(){
   const b = document.getElementById('fonBaslaBtn');
-  const s = document.getElementById('fonSesBtn');
   if (b) b.textContent = fonAktif ? '⏸' : '▶';
-  if (s) s.textContent = fonSesli ? '🔊' : '🔇';
 }
 
 function fonListeCiz(){
@@ -992,6 +1076,8 @@ async function fonAramaYap(){
     });
     html += '</div>';
     sonucEl.innerHTML = html;
+    const head = document.getElementById('fonSonucHead');
+    if (head) head.style.display = 'flex';
     sonucEl.querySelectorAll('.fon-sonuc').forEach(r => {
       r.querySelector('.add').onclick = () => {
         fonEkleItem(r.dataset.id, r.dataset.baslik);
@@ -1034,7 +1120,9 @@ function oynat(videoId){
           onStateChange: e => {
             // karaoke bitince fonu yavaşça geri aç
             if (e.data === YT.PlayerState.ENDED){ fonAc(); }
-            // karaoke tekrar oynatılırsa fonu kıs
+            // karaoke duraklatılınca fon devreye girsin
+            if (e.data === YT.PlayerState.PAUSED){ fonAc(); }
+            // karaoke oynuyor/devam ederse fonu kıs
             if (e.data === YT.PlayerState.PLAYING){ fonKis(); }
           }
         }
