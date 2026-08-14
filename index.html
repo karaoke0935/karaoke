@@ -153,7 +153,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc,
-  query, orderBy, where, serverTimestamp
+  query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ============================================================
@@ -307,12 +307,17 @@ function renderOnay(){
   `;
   if (CONFIG_EKSIK) return;
 
-  onSnapshot(query(collection(db, COL), where('durum','==','bekliyor'), orderBy('createdAt','asc')), snap => {
+  onSnapshot(query(collection(db, COL), where('durum','==','bekliyor')), snap => {
     const el = document.getElementById('listeBekleyen');
     document.getElementById('cBekleyen').textContent = snap.size;
     if (snap.empty){ el.innerHTML = '<div class="empty">Bekleyen istek yok</div>'; return; }
     el.innerHTML = '';
-    snap.forEach(d => {
+    const sorted = snap.docs.slice().sort((a,b) => {
+      const ta = a.data().createdAt?.toMillis?.() || 0;
+      const tb = b.data().createdAt?.toMillis?.() || 0;
+      return ta - tb;
+    });
+    sorted.forEach(d => {
       const v = d.data();
       const row = document.createElement('div');
       row.className = 'item';
@@ -328,12 +333,12 @@ function renderOnay(){
     });
   });
 
-  onSnapshot(query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','asc')), snap => {
+  onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), snap => {
     const el = document.getElementById('listeOnayli');
     document.getElementById('cOnayli').textContent = snap.size;
     if (snap.empty){ el.innerHTML = '<div class="empty">Onaylı istek yok</div>'; return; }
     el.innerHTML = '';
-    const docs = snap.docs;
+    const docs = snap.docs.slice().sort((a,b) => (a.data().sira||0) - (b.data().sira||0));
     docs.forEach((d, idx) => {
       const v = d.data();
       const row = document.createElement('div');
@@ -357,9 +362,10 @@ function renderOnay(){
 
 async function onayla(id){
   const snap = await new Promise(res => {
-    const unsub = onSnapshot(query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','desc')), s => { unsub(); res(s); });
+    const unsub = onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), s => { unsub(); res(s); });
   });
-  const maxSira = snap.empty ? 0 : (snap.docs[0].data().sira || 0);
+  let maxSira = 0;
+  snap.forEach(d => { const s = d.data().sira || 0; if (s > maxSira) maxSira = s; });
   await updateDoc(doc(db, COL, id), { durum: 'onaylandi', sira: maxSira + 1 });
 }
 async function reddet(id){
@@ -408,12 +414,13 @@ function renderCal(){
   `;
   if (CONFIG_EKSIK) return;
 
-  onSnapshot(query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','asc')), snap => {
+  onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), snap => {
     const el = document.getElementById('queueList');
     if (!el) return;
     if (snap.empty){ el.innerHTML = '<div class="empty">Sırada istek yok</div>'; return; }
     el.innerHTML = '';
-    snap.docs.forEach((d, idx) => {
+    const sortedDocs = snap.docs.slice().sort((a,b) => (a.data().sira||0) - (b.data().sira||0));
+    sortedDocs.forEach((d, idx) => {
       const v = d.data();
       const box = document.createElement('div');
       box.className = 'queue-item' + (playingId===d.id ? ' playing' : '');
@@ -512,8 +519,6 @@ function oynat(videoId){
     // API henüz hazır değil → basit embed fallback
     mount.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>`;
   }
-  // sırayı yeniden çiz (playing highlight için)
-  const q = query(collection(db, COL), where('durum','==','onaylandi'), orderBy('sira','asc'));
   // highlight anlık: mevcut kartlara sınıf ekle
   document.querySelectorAll('.queue-item').forEach(el => el.classList.remove('playing'));
 }
