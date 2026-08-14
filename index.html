@@ -129,8 +129,14 @@
     height:100vh; align-items:stretch;
   }
   .play-layout.fs-mode .play-left{padding:0; justify-content:center; gap:0;}
-  .play-layout.fs-mode .manual-search,
-  .play-layout.fs-mode #ytSearchArea{display:none;}
+  .play-layout.fs-mode .manual-search{display:none;}
+  /* tam ekranda arama sonuçları video üzerinde katman olarak açılır */
+  .play-layout.fs-mode #ytSearchArea:not(:empty){
+    position:fixed; left:0; top:0; bottom:0; width:calc(100% - 320px);
+    z-index:10000; background:rgba(10,10,18,.94); overflow-y:auto;
+    padding:24px; backdrop-filter:blur(6px);
+  }
+  .play-layout.fs-mode #ytSearchArea:empty{display:none;}
   .play-layout.fs-mode .yt-box{border-radius:0; border:none; height:100vh; aspect-ratio:auto;}
   .play-layout.fs-mode .queue-box{
     max-height:100vh; height:100vh; top:0; border-left:1px solid var(--border);
@@ -150,6 +156,48 @@
   .live-dot{width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; margin-right:6px; animation:pulse 1.5s infinite;}
   @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
   .status-row{color:var(--text-dim); font-size:0.78rem; display:flex; align-items:center; margin-bottom:14px;}
+  /* ===== FON MÜZİĞİ PANELİ ===== */
+  .fon-panel{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:14px; margin-bottom:16px;
+  }
+  .fon-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .fon-head > span{color:var(--gold); font-weight:600; font-size:0.95rem;}
+  .fon-head small{color:var(--text-dim); font-weight:400;}
+  .fon-ctrl{display:flex; gap:6px;}
+  .fon-btn{
+    width:36px; height:36px; border-radius:9px; background:var(--bg2); color:var(--text);
+    font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer;
+    border:1px solid var(--border); flex:0 0 auto;
+  }
+  .fon-btn:hover{border-color:var(--gold); color:var(--gold);}
+  .fon-btn.add{background:var(--gold); color:#1a1710; border-color:var(--gold);}
+  .fon-liste{max-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
+  .fon-empty{color:var(--text-dim); font-size:0.82rem; text-align:center; padding:14px 0;}
+  .fon-item{
+    display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:9px;
+    background:var(--bg2); border:1px solid transparent; font-size:0.85rem;
+  }
+  .fon-item.calan{border-color:var(--gold); background:rgba(212,175,90,.1);}
+  .fon-adi{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text);}
+  .fon-sil{background:none; color:var(--text-dim); font-size:0.9rem; cursor:pointer; padding:2px 6px;}
+  .fon-sil:hover{color:var(--red);}
+  .fon-ekle{display:flex; gap:6px;}
+  .fon-ekle input{
+    flex:1; padding:9px 12px; border-radius:9px; border:1px solid var(--border);
+    background:var(--bg2); color:var(--text); font-size:0.82rem;
+  }
+  .fon-ekle input:focus{outline:none; border-color:var(--gold);}
+  .fon-hint{color:var(--text-dim); font-size:0.8rem; padding:8px 2px;}
+  .fon-sonuc-liste{display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:200px; overflow-y:auto;}
+  .fon-sonuc{
+    display:flex; align-items:center; gap:8px; padding:6px; border-radius:9px;
+    background:var(--bg2); border:1px solid var(--border); font-size:0.8rem;
+  }
+  .fon-sonuc img{width:48px; height:36px; object-fit:cover; border-radius:5px; flex:0 0 auto;}
+  .fon-sonuc span{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .fon-sonuc.eklendi{opacity:.55;}
+  .fon-sonuc .fon-btn{width:30px; height:30px; font-size:0.85rem;}
 
   .yt-box{position:relative;}
   #ytPlayer{width:100%; height:100%;}
@@ -187,6 +235,18 @@
   .yt-result-meta span{color:var(--text-dim); font-size:0.85rem;}
   @media(max-width:600px){.yt-thumb{width:130px;} .yt-result-meta b{font-size:0.9rem;}}
   .search-panel input{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:0.9rem;}
+  .sonuc-head{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;}
+  .sonuc-arama{display:flex; gap:8px; flex:1;}
+  .sonuc-arama input{
+    flex:1; padding:11px 14px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg2); color:var(--text); font-size:0.95rem;
+  }
+  .sonuc-arama input:focus{outline:none; border-color:var(--gold);}
+  .sonuc-kapat{
+    background:var(--bg2); color:var(--text); border:1px solid var(--border);
+    padding:11px 16px; border-radius:10px; font-size:0.85rem; cursor:pointer; flex:0 0 auto;
+  }
+  .sonuc-kapat:hover{border-color:var(--gold); color:var(--gold);}
 
   .config-warning{
     background:rgba(248,113,113,.12); border:1px solid var(--red); color:var(--red);
@@ -230,6 +290,17 @@
     color:var(--green); font-size:1.05rem; font-weight:600; line-height:1.5;
   }
   .istek-page .ok-msg small{display:block; margin-top:6px; color:var(--text-dim); font-weight:400; font-size:0.82rem;}
+  /* 8dk bekleme kutusu + geri sayım */
+  .bekleme-box{
+    display:none; align-items:center; gap:14px; margin-top:18px; padding:16px 18px;
+    background:rgba(212,175,90,.1); border:1px solid var(--gold-dim); border-radius:14px;
+  }
+  .bekleme-ico{font-size:1.8rem; flex:0 0 auto;}
+  .bekleme-box b{display:block; color:var(--gold); font-size:0.95rem; margin-bottom:2px;}
+  .geri-sayim{
+    font-size:1.6rem; font-weight:700; color:var(--text);
+    font-variant-numeric:tabular-nums; letter-spacing:1px;
+  }
 
   /* ===== ONAY EKRANI MOBİL ===== */
   @media(max-width:760px){
@@ -342,6 +413,10 @@ function renderHome(){
 }
 
 // ---------------- İSTEK EKRANI (müşteri / mobil) ----------------
+const ISTEK_BEKLEME_MS = 8 * 60 * 1000; // 8 dakika
+const SON_ISTEK_KEY = 'karaoke_son_istek';
+let geriSayimTimer = null;
+
 function renderIstek(){
   document.body.classList.add('musteri-mode');
   app.innerHTML = `
@@ -361,15 +436,23 @@ function renderIstek(){
           <label>Parça Adı</label>
           <input type="text" id="fParca" required autocomplete="off" placeholder="Örn: Yalan Dünya">
           <button type="submit" class="btn-main" id="gonderBtn">🎶 İsteği Gönder</button>
+          <div class="bekleme-box" id="beklemeBox">
+            <span class="bekleme-ico">⏳</span>
+            <div>
+              <b>Yeni istek için bekleyin</b>
+              <span class="geri-sayim" id="geriSayim">--:--</span>
+            </div>
+          </div>
         </form>
       </div>
-      <div class="ok-msg" id="okMsg">✔ İsteğiniz gönderildi!<br><small>Onaylandığında sıraya alınacak. Başka istek de gönderebilirsiniz.</small></div>
+      <div class="ok-msg" id="okMsg">✔ İsteğiniz gönderildi!<br><small>Onaylandığında sıraya alınacak.</small></div>
     </div>
   `;
   const form = document.getElementById('istekForm');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (CONFIG_EKSIK) { alert('Firebase yapılandırması eksik.'); return; }
+    if (kilitliMi()){ return; } // süre dolmadıysa gönderme
     const btn = document.getElementById('gonderBtn');
     btn.disabled = true; btn.textContent = 'Gönderiliyor...';
     try{
@@ -381,18 +464,66 @@ function renderIstek(){
         sira: null,
         createdAt: serverTimestamp()
       });
-      // isim kalsın, sadece şarkı alanlarını temizle → arka arkaya istek kolay
+      // bu cihaz için son istek zamanını kaydet → 8dk kilit başlasın
+      try{ localStorage.setItem(SON_ISTEK_KEY, Date.now().toString()); }catch(_){}
       document.getElementById('fSanatci').value = '';
       document.getElementById('fParca').value = '';
       const ok = document.getElementById('okMsg');
       ok.style.display = 'block';
       ok.scrollIntoView({behavior:'smooth', block:'center'});
       setTimeout(()=>{ok.style.display='none';}, 4000);
+      kilitDurumunuGuncelle(); // geri sayımı başlat
     }catch(err){
       alert('Gönderilemedi: ' + err.message);
+      btn.disabled = false; btn.textContent = '🎶 İsteği Gönder';
     }
-    btn.disabled = false; btn.textContent = '🎶 İsteği Gönder';
   });
+
+  kilitDurumunuGuncelle(); // sayfa açılışında da kontrol et (yenilerse kilit sürsün)
+}
+
+// Bu cihaz şu an kilitli mi? (kalan süreyi ms olarak döndürür, 0 = serbest)
+function kalanSure(){
+  let t = 0;
+  try{ t = parseInt(localStorage.getItem(SON_ISTEK_KEY) || '0', 10); }catch(_){ return 0; }
+  if (!t) return 0;
+  const gecen = Date.now() - t;
+  const kalan = ISTEK_BEKLEME_MS - gecen;
+  return kalan > 0 ? kalan : 0;
+}
+function kilitliMi(){ return kalanSure() > 0; }
+
+// Butonu ve geri sayımı güncelle; kilitliyse her saniye sayar
+function kilitDurumunuGuncelle(){
+  if (geriSayimTimer){ clearInterval(geriSayimTimer); geriSayimTimer = null; }
+  const btn = document.getElementById('gonderBtn');
+  const box = document.getElementById('beklemeBox');
+  const sayac = document.getElementById('geriSayim');
+  if (!btn || !box || !sayac) return;
+
+  const tik = () => {
+    const kalan = kalanSure();
+    if (kalan <= 0){
+      // serbest
+      clearInterval(geriSayimTimer); geriSayimTimer = null;
+      btn.disabled = false;
+      btn.textContent = '🎶 İsteği Gönder';
+      box.style.display = 'none';
+      return;
+    }
+    // kilitli
+    btn.disabled = true;
+    btn.textContent = '⏳ Beklemede';
+    box.style.display = 'flex';
+    const dk = Math.floor(kalan / 60000);
+    const sn = Math.floor((kalan % 60000) / 1000);
+    sayac.textContent = `${dk}:${sn.toString().padStart(2,'0')}`;
+  };
+
+  tik();
+  if (kilitliMi()){
+    geriSayimTimer = setInterval(tik, 1000);
+  }
 }
 
 // ---------------- ONAYLAYICI EKRANI ----------------
@@ -547,10 +678,26 @@ function renderCal(){
         <div id="ytSearchArea"></div>
       </div>
       <div class="queue-box">
+        <div class="fon-panel">
+          <div class="fon-head">
+            <span>🎵 Fon Müziği <small id="fonSayac">(0)</small></span>
+            <div class="fon-ctrl">
+              <button class="fon-btn" id="fonBaslaBtn" title="Başlat / Durdur">▶</button>
+              <button class="fon-btn" id="fonSesBtn" title="Sesi aç/kapat">🔊</button>
+            </div>
+          </div>
+          <div class="fon-liste" id="fonListe"><div class="fon-empty">Henüz fon şarkısı yok</div></div>
+          <div class="fon-ekle">
+            <input type="text" id="fonArama" placeholder="Fon şarkısı ara veya YouTube linki yapıştır">
+            <button class="fon-btn add" id="fonEkleBtn">＋</button>
+          </div>
+          <div id="fonAramaSonuc"></div>
+        </div>
         <div class="status-row"><span class="live-dot"></span> Sıra canlı senkron</div>
         <div id="queueList"><div class="empty">Yükleniyor...</div></div>
       </div>
     </div>
+    <div id="fonPlayerHost" style="position:fixed; width:1px; height:1px; left:-9999px; top:-9999px; overflow:hidden;"><div id="fonPlayer"></div></div>
   `;
   if (CONFIG_EKSIK) return;
 
@@ -558,6 +705,19 @@ function renderCal(){
   const elleInp = document.getElementById('elleArama');
   if (elleBtn) elleBtn.onclick = elleAra;
   if (elleInp) elleInp.addEventListener('keydown', e => { if (e.key === 'Enter') elleAra(); });
+
+  // fon müziği kontrolleri
+  fonListe = []; fonSirasi = []; fonIndex = 0; fonAktif = false; // her açılışta boş başla
+  fonListeCiz();
+  const fonBaslaBtn = document.getElementById('fonBaslaBtn');
+  const fonSesBtn = document.getElementById('fonSesBtn');
+  const fonEkleBtn = document.getElementById('fonEkleBtn');
+  const fonArama = document.getElementById('fonArama');
+  if (fonBaslaBtn) fonBaslaBtn.onclick = () => { fonAktif ? fonDurdur() : fonBaslat(); };
+  if (fonSesBtn) fonSesBtn.onclick = fonSesToggle;
+  if (fonEkleBtn) fonEkleBtn.onclick = fonAramaYap;
+  if (fonArama) fonArama.addEventListener('keydown', e => { if (e.key === 'Enter') fonAramaYap(); });
+  fonButonGuncelle();
 
   onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), snap => {
     const el = document.getElementById('queueList');
@@ -630,7 +790,15 @@ async function youtubeAra(terim){
     const data = await res.json();
     if (data.error){ searchArea.innerHTML = `<div class="search-panel"><p class="hint" style="color:var(--red)">Arama hatası: ${esc(data.error.message)}</p></div>`; return; }
     if (!data.items || !data.items.length){ searchArea.innerHTML = `<div class="search-panel"><p class="hint">Sonuç bulunamadı.</p></div>`; return; }
-    let html = `<div class="search-panel"><p class="hint">Bir video seçin:</p><div class="yt-results">`;
+    let html = `<div class="search-panel">
+      <div class="sonuc-head">
+        <div class="sonuc-arama">
+          <input type="text" id="sonucArama" value="${esc(terim)}" placeholder="Farklı bir arama yapın...">
+          <button class="btn-search" onclick="sonucAra()">Ara</button>
+        </div>
+        <button class="sonuc-kapat" onclick="aramaKapat()">✕ Kapat</button>
+      </div>
+      <div class="yt-results">`;
     data.items.forEach(it => {
       const vid = it.id.videoId;
       const t = esc(it.snippet.title);
@@ -643,6 +811,8 @@ async function youtubeAra(terim){
     });
     html += `</div></div>`;
     searchArea.innerHTML = html;
+    const sonucInp = document.getElementById('sonucArama');
+    if (sonucInp) sonucInp.addEventListener('keydown', e => { if (e.key === 'Enter') sonucAra(); });
     searchArea.querySelectorAll('.yt-result').forEach(r => {
       r.onclick = () => oynat(r.dataset.vid);
     });
@@ -659,9 +829,199 @@ function parseVideoId(input){
   return m ? m[1] : null;
 }
 
+// ================= FON MÜZİĞİ SİSTEMİ =================
+let fonListe = [];          // {id, baslik} — her açılışta boş
+let fonPlayer = null;
+let fonAktif = false;       // kullanıcı Başlat'a bastı mı
+let fonSesli = true;        // ses açık mı
+let fonSirasi = [];         // shuffle sırası (id listesi)
+let fonIndex = 0;
+let fadeTimer = null;
+const FON_SES = 60;         // fon normal ses seviyesi (0-100)
+
+function fonPlayerKur(){
+  if (fonPlayer || !(window.YT && window.YT.Player)) return;
+  fonPlayer = new YT.Player('fonPlayer', {
+    height:'1', width:'1',
+    playerVars:{ autoplay:0, controls:0 },
+    events:{
+      onReady: () => { fonPlayer.setVolume(FON_SES); },
+      onStateChange: (e) => {
+        // fon şarkısı bitince sıradaki fona geç
+        if (e.data === YT.PlayerState.ENDED && fonAktif){ fonSonraki(); }
+      }
+    }
+  });
+}
+
+function shuffleYap(){
+  fonSirasi = fonListe.map(x => x.id);
+  for (let i = fonSirasi.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [fonSirasi[i], fonSirasi[j]] = [fonSirasi[j], fonSirasi[i]];
+  }
+  fonIndex = 0;
+}
+
+function fonBaslat(){
+  if (!fonListe.length){ alert('Önce fon listesine şarkı ekleyin.'); return; }
+  fonPlayerKur();
+  if (!fonSirasi.length) shuffleYap();
+  fonAktif = true;
+  fonCurrentCal();
+  fonButonGuncelle();
+}
+function fonDurdur(){
+  fonAktif = false;
+  if (fonPlayer && fonPlayer.pauseVideo) fonPlayer.pauseVideo();
+  fonButonGuncelle();
+}
+function fonCurrentCal(){
+  if (!fonPlayer || !fonSirasi.length) return;
+  const vid = fonSirasi[fonIndex % fonSirasi.length];
+  fonPlayer.loadVideoById(vid);
+  fonPlayer.setVolume(fonSesli ? FON_SES : 0);
+  fonPlayer.playVideo();
+  fonListeVurgu(vid);
+}
+function fonSonraki(){
+  fonIndex++;
+  if (fonIndex >= fonSirasi.length) shuffleYap(); // tur bitti → yeniden karıştır
+  fonCurrentCal();
+}
+
+// Karaoke başlayınca fonu yavaşça kıs
+function fonKis(){
+  if (!fonPlayer || !fonAktif) return;
+  fade(fonPlayer.getVolume ? fonPlayer.getVolume() : FON_SES, 0, 1500, v => {
+    if (fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(v);
+  }, () => { if (fonPlayer && fonPlayer.pauseVideo) fonPlayer.pauseVideo(); });
+}
+// Karaoke bitince fonu yavaşça geri aç
+function fonAc(){
+  if (!fonPlayer || !fonAktif) return;
+  if (fonPlayer.playVideo) fonPlayer.playVideo();
+  const hedef = fonSesli ? FON_SES : 0;
+  fade(0, hedef, 1500, v => {
+    if (fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(v);
+  });
+}
+// yumuşak ses geçişi
+function fade(from, to, sure, adim, bitince){
+  if (fadeTimer) clearInterval(fadeTimer);
+  const t0 = Date.now();
+  fadeTimer = setInterval(() => {
+    const p = Math.min(1, (Date.now() - t0) / sure);
+    const v = from + (to - from) * p;
+    adim(v);
+    if (p >= 1){ clearInterval(fadeTimer); fadeTimer = null; if (bitince) bitince(); }
+  }, 60);
+}
+
+function fonSesToggle(){
+  fonSesli = !fonSesli;
+  if (fonPlayer && fonPlayer.setVolume) fonPlayer.setVolume(fonSesli ? FON_SES : 0);
+  fonButonGuncelle();
+}
+
+function fonButonGuncelle(){
+  const b = document.getElementById('fonBaslaBtn');
+  const s = document.getElementById('fonSesBtn');
+  if (b) b.textContent = fonAktif ? '⏸' : '▶';
+  if (s) s.textContent = fonSesli ? '🔊' : '🔇';
+}
+
+function fonListeCiz(){
+  const el = document.getElementById('fonListe');
+  const say = document.getElementById('fonSayac');
+  if (say) say.textContent = `(${fonListe.length})`;
+  if (!el) return;
+  if (!fonListe.length){ el.innerHTML = '<div class="fon-empty">Henüz fon şarkısı yok</div>'; return; }
+  el.innerHTML = '';
+  fonListe.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'fon-item'; row.dataset.id = item.id;
+    row.innerHTML = `<span class="fon-adi">${esc(item.baslik)}</span><button class="fon-sil" title="Sil">✕</button>`;
+    row.querySelector('.fon-sil').onclick = () => fonSil(item.id);
+    el.appendChild(row);
+  });
+}
+function fonListeVurgu(vid){
+  document.querySelectorAll('.fon-item').forEach(r => r.classList.toggle('calan', r.dataset.id === vid));
+}
+function fonSil(id){
+  fonListe = fonListe.filter(x => x.id !== id);
+  fonSirasi = fonSirasi.filter(x => x !== id);
+  fonListeCiz();
+  if (!fonListe.length){ fonDurdur(); }
+}
+function fonEkleItem(id, baslik){
+  if (fonListe.some(x => x.id === id)){ return; } // zaten var
+  fonListe.push({ id, baslik });
+  fonListeCiz();
+}
+
+// Fon arama kutusu: link ise direkt ekle, değilse YouTube'da ara
+async function fonAramaYap(){
+  const inp = document.getElementById('fonArama');
+  const sonucEl = document.getElementById('fonAramaSonuc');
+  const q = (inp.value || '').trim();
+  if (!q){ inp.focus(); return; }
+
+  // link/ID ise doğrudan ekle
+  const vid = parseVideoId(q);
+  if (vid){
+    fonEkleItem(vid, q.length > 40 ? q.slice(0,40)+'…' : q);
+    inp.value = ''; sonucEl.innerHTML = '';
+    return;
+  }
+  if (!YT_ARAMA_AKTIF){
+    sonucEl.innerHTML = `<div class="fon-hint">Arama için API anahtarı yok. YouTube linki yapıştırın.</div>`;
+    return;
+  }
+  sonucEl.innerHTML = `<div class="fon-hint">Aranıyor…</div>`;
+  try{
+    const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&q=${encodeURIComponent(q)}&key=${YOUTUBE_API_KEY}`;
+    const data = await (await fetch(url)).json();
+    if (data.error || !data.items || !data.items.length){ sonucEl.innerHTML = `<div class="fon-hint">Sonuç bulunamadı.</div>`; return; }
+    let html = '<div class="fon-sonuc-liste">';
+    data.items.forEach(it => {
+      const id = it.id.videoId, t = esc(it.snippet.title);
+      const th = (it.snippet.thumbnails.default || {}).url || '';
+      html += `<div class="fon-sonuc" data-id="${id}" data-baslik="${t}"><img src="${th}" alt=""><span>${t}</span><button class="fon-btn add">＋</button></div>`;
+    });
+    html += '</div>';
+    sonucEl.innerHTML = html;
+    sonucEl.querySelectorAll('.fon-sonuc').forEach(r => {
+      r.querySelector('.add').onclick = () => {
+        fonEkleItem(r.dataset.id, r.dataset.baslik);
+        r.classList.add('eklendi');
+        r.querySelector('.add').textContent = '✓';
+      };
+    });
+  }catch(err){
+    sonucEl.innerHTML = `<div class="fon-hint">Arama hatası: ${esc(err.message)}</div>`;
+  }
+}
+
+// arama sonuç katmanını kapat (tam ekran overlay veya normal)
+window.aramaKapat = function(){
+  const sa = document.getElementById('ytSearchArea');
+  if (sa) sa.innerHTML = '';
+};
+
+// sonuç ekranındaki kutuyla farklı terimle yeniden ara
+window.sonucAra = function(){
+  const inp = document.getElementById('sonucArama');
+  if (!inp) return;
+  const terim = (inp.value || '').trim();
+  if (terim) youtubeAra(terim);
+};
+
 function oynat(videoId){
   document.getElementById('ytPlaceholder').style.display = 'none';
   const mount = document.getElementById('ytPlayer');
+  fonKis(); // karaoke başlıyor → fonu yavaşça kıs
   if (ytApiReady && window.YT && window.YT.Player){
     if (ytPlayer && ytPlayer.loadVideoById){
       ytPlayer.loadVideoById(videoId);
@@ -669,15 +1029,29 @@ function oynat(videoId){
       ytPlayer = new YT.Player('ytPlayer', {
         videoId,
         playerVars: { autoplay:1, rel:0, modestbranding:1 },
-        events: { onReady: e => e.target.playVideo() }
+        events: {
+          onReady: e => e.target.playVideo(),
+          onStateChange: e => {
+            // karaoke bitince fonu yavaşça geri aç
+            if (e.data === YT.PlayerState.ENDED){ fonAc(); }
+            // karaoke tekrar oynatılırsa fonu kıs
+            if (e.data === YT.PlayerState.PLAYING){ fonKis(); }
+          }
+        }
       });
     }
   }else{
-    // API henüz hazır değil → basit embed fallback
+    // API henüz hazır değil → basit embed fallback (fon senkronu bu modda çalışmaz)
     mount.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>`;
   }
   // highlight anlık: mevcut kartlara sınıf ekle
   document.querySelectorAll('.queue-item').forEach(el => el.classList.remove('playing'));
+  // tam ekran moddaysa arama katmanını kapat ki video görünsün, mod devam etsin
+  const layout = document.querySelector('.play-layout');
+  if (layout && layout.classList.contains('fs-mode')){
+    const sa = document.getElementById('ytSearchArea');
+    if (sa) sa.innerHTML = '';
+  }
 }
 
 async function tamamlandi(id){
@@ -685,6 +1059,7 @@ async function tamamlandi(id){
   if (playingId === id){
     playingId = null;
     if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    fonAc(); // karaoke elle bitirildi → fonu yavaşça geri aç
     const ph = document.getElementById('ytPlaceholder');
     if (ph) ph.style.display = 'flex';
     const sa = document.getElementById('ytSearchArea');
