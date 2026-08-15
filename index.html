@@ -305,6 +305,27 @@
   @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
   .status-row{color:var(--text-dim); font-size:0.78rem; display:flex; align-items:center; margin-bottom:14px;}
   /* ===== FON MÜZİĞİ PANELİ ===== */
+  /* bekleyen istek uyarı şeridi (fon panelinin üstünde) */
+  .bekleyen-serit{
+    display:flex; align-items:center; gap:10px; padding:12px 16px; margin-bottom:14px;
+    border-radius:12px; cursor:pointer; user-select:none;
+    background:var(--bg2); border:1px solid var(--border);
+    color:var(--text-dim); font-size:0.9rem; transition:.25s;
+  }
+  .bekleyen-serit .bs-ikon{font-size:1.1rem; opacity:.5; transition:.25s;}
+  .bekleyen-serit.aktif{
+    background:rgba(248,113,113,.18); border-color:var(--red); color:#fff;
+    font-weight:600; animation:seritYanip 1s ease-in-out infinite;
+  }
+  .bekleyen-serit.aktif .bs-ikon{opacity:1; animation:zilSalla .8s ease-in-out infinite;}
+  @keyframes seritYanip{
+    0%,100%{ background:rgba(248,113,113,.12); box-shadow:0 0 0 rgba(248,113,113,0); }
+    50%    { background:rgba(248,113,113,.32); box-shadow:0 0 16px rgba(248,113,113,.4); }
+  }
+  @keyframes zilSalla{
+    0%,100%{transform:rotate(0);} 25%{transform:rotate(-15deg);} 75%{transform:rotate(15deg);}
+  }
+
   .fon-panel{
     background:var(--card); border:1px solid var(--border); border-radius:14px;
     padding:14px; margin-bottom:16px;
@@ -950,6 +971,10 @@ function renderCal(){
         <div id="ytSearchArea"></div>
       </div>
       <div class="queue-box">
+        <div class="bekleyen-serit" id="bekleyenSerit" onclick="location.hash='onay'">
+          <span class="bs-ikon">🔔</span>
+          <span class="bs-metin" id="bekleyenMetin">Bekleyen istek yok</span>
+        </div>
         <div class="fon-panel">
           <div class="fon-head">
             <span>🎵 Fon Müziği <small id="fonSayac">(0)</small></span>
@@ -1008,6 +1033,11 @@ function renderCal(){
   fonSesGoster();
   fonButonGuncelle();
   vkKontrolleriBagla(); // video alt kontrol çubuğu
+
+  // bekleyen (onaylanmamış) istekleri dinle → uyarı şeridi
+  onSnapshot(query(collection(db, COL), where('durum','==','bekliyor')), snap => {
+    bekleyenSeridiGuncelle(snap.size);
+  });
 
   onSnapshot(query(collection(db, COL), where('durum','==','onaylandi')), snap => {
     const el = document.getElementById('queueList');
@@ -1358,6 +1388,20 @@ window.sonucAra = function(){
 };
 
 // ===== VİDEO KONTROL ÇUBUĞU =====
+// bekleyen istek uyarı şeridini güncelle
+function bekleyenSeridiGuncelle(sayi){
+  const serit = document.getElementById('bekleyenSerit');
+  const metin = document.getElementById('bekleyenMetin');
+  if (!serit || !metin) return;
+  if (sayi > 0){
+    serit.classList.add('aktif');
+    metin.textContent = sayi + ' istek onay bekliyor';
+  }else{
+    serit.classList.remove('aktif');
+    metin.textContent = 'Bekleyen istek yok';
+  }
+}
+
 function vkKontrolleriBagla(){
   const pp = document.getElementById('vkPlayPause');
   const bar = document.getElementById('vkBar');
