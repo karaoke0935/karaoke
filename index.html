@@ -532,7 +532,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc,
+  getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc,
   query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -987,8 +987,12 @@ function renderCal(){
   if (elleInp) elleInp.addEventListener('keydown', e => { if (e.key === 'Enter') elleAra(); });
 
   // fon müziği kontrolleri
-  fonListe = []; fonSirasi = []; fonIndex = 0; fonAktif = false; // her açılışta boş başla
-  fonListeCiz();
+  fonSirasi = []; fonIndex = 0; fonAktif = false; // çalma durumu sıfır
+  // fon listesini Firestore'dan canlı dinle (cihazlar arası senkron)
+  onSnapshot(collection(db, FON_COL), snap => {
+    fonListe = snap.docs.map(d => ({ id: d.id, baslik: d.data().baslik || d.id }));
+    fonListeCiz();
+  });
   const fonBaslaBtn = document.getElementById('fonBaslaBtn');
   const fonEkleBtn = document.getElementById('fonEkleBtn');
   const fonArama = document.getElementById('fonArama');
@@ -1116,7 +1120,15 @@ function parseVideoId(input){
 }
 
 // ================= FON MÜZİĞİ SİSTEMİ =================
-let fonListe = [];          // {id, baslik} — her açılışta boş
+let fonListe = [];          // {id, baslik} — Firestore'da saklanır (cihazlar arası senkron)
+const FON_COL = 'karaoke_fon';
+// Firestore'a fon şarkısı ekle
+async function fonFirestoreEkle(id, baslik){
+  try{ await setDoc(doc(db, FON_COL, id), { baslik, eklendi: serverTimestamp() }); }catch(_){}
+}
+async function fonFirestoreSil(id){
+  try{ await deleteDoc(doc(db, FON_COL, id)); }catch(_){}
+}
 let fonPlayer = null;
 let fonBekleyenVid = null;   // player hazır olmadan seçilen şarkı
 let fonAktif = false;       // kullanıcı Başlat'a bastı mı
@@ -1277,15 +1289,13 @@ function fonListeVurgu(vid){
   document.querySelectorAll('.fon-item').forEach(r => r.classList.toggle('calan', r.dataset.id === vid));
 }
 function fonSil(id){
-  fonListe = fonListe.filter(x => x.id !== id);
   fonSirasi = fonSirasi.filter(x => x !== id);
-  fonListeCiz();
-  if (!fonListe.length){ fonDurdur(); }
+  fonFirestoreSil(id); // snapshot listeyi otomatik güncelleyecek
+  if (fonListe.length <= 1){ fonDurdur(); }
 }
 function fonEkleItem(id, baslik){
   if (fonListe.some(x => x.id === id)){ return; } // zaten var
-  fonListe.push({ id, baslik });
-  fonListeCiz();
+  fonFirestoreEkle(id, baslik); // snapshot listeyi otomatik güncelleyecek
 }
 
 // Fon arama kutusu: link ise direkt ekle, değilse YouTube'da ara
