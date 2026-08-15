@@ -341,8 +341,16 @@
     display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:9px;
     background:var(--bg2); border:1px solid transparent; font-size:0.85rem;
   }
-  .fon-item.calan{border-color:var(--gold); background:rgba(212,175,90,.1);}
-  .fon-adi{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text);}
+  .fon-item.calan{border-color:var(--gold); background:rgba(212,175,90,.12);}
+  .fon-play-ico{
+    color:var(--gold); font-size:0.75rem; cursor:pointer; flex:0 0 auto;
+    width:20px; height:20px; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; background:rgba(212,175,90,.15); transition:.15s;
+  }
+  .fon-play-ico:hover{background:var(--gold); color:#1a1710;}
+  .fon-item.calan .fon-play-ico{background:var(--gold); color:#1a1710;}
+  .fon-adi{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); cursor:pointer;}
+  .fon-adi:hover{color:var(--gold);}
   .fon-sil{background:none; color:var(--text-dim); font-size:0.9rem; cursor:pointer; padding:2px 6px;}
   .fon-sil:hover{color:var(--red);}
   .fon-ekle{display:flex; gap:6px;}
@@ -1110,6 +1118,7 @@ function parseVideoId(input){
 // ================= FON MÜZİĞİ SİSTEMİ =================
 let fonListe = [];          // {id, baslik} — her açılışta boş
 let fonPlayer = null;
+let fonBekleyenVid = null;   // player hazır olmadan seçilen şarkı
 let fonAktif = false;       // kullanıcı Başlat'a bastı mı
 let fonSirasi = [];         // shuffle sırası (id listesi)
 let fonIndex = 0;
@@ -1122,7 +1131,15 @@ function fonPlayerKur(){
     height:'1', width:'1',
     playerVars:{ autoplay:0, controls:0 },
     events:{
-      onReady: () => { fonPlayer.setVolume(fonSesSeviye); },
+      onReady: () => {
+        fonPlayer.setVolume(fonSesSeviye);
+        if (fonBekleyenVid){ // hazır olmadan seçilen şarkı varsa şimdi çal
+          fonPlayer.loadVideoById(fonBekleyenVid);
+          fonPlayer.playVideo();
+          fonListeVurgu(fonBekleyenVid);
+          fonBekleyenVid = null;
+        }
+      },
       onStateChange: (e) => {
         // fon şarkısı bitince sıradaki fona geç
         if (e.data === YT.PlayerState.ENDED && fonAktif){ fonSonraki(); }
@@ -1164,8 +1181,12 @@ function fonDurdur(){
   fonButonGuncelle();
 }
 function fonCurrentCal(){
-  if (!fonPlayer || !fonSirasi.length) return;
+  if (!fonSirasi.length) return;
   const vid = fonSirasi[fonIndex % fonSirasi.length];
+  if (!fonPlayer || !fonPlayer.loadVideoById){
+    fonBekleyenVid = vid; // player henüz hazır değil → onReady'de çalınacak
+    return;
+  }
   fonPlayer.loadVideoById(vid);
   fonPlayer.setVolume(fonSesSeviye);
   fonPlayer.playVideo();
@@ -1230,11 +1251,27 @@ function fonListeCiz(){
   el.innerHTML = '';
   fonListe.forEach(item => {
     const row = document.createElement('div');
-    row.className = 'fon-item'; row.dataset.id = item.id;
-    row.innerHTML = `<span class="fon-adi">${esc(item.baslik)}</span><button class="fon-sil" title="Sil">✕</button>`;
-    row.querySelector('.fon-sil').onclick = () => fonSil(item.id);
+    row.className = 'fon-item' + (fonAktif && fonSirasi[fonIndex % (fonSirasi.length||1)] === item.id ? ' calan' : '');
+    row.dataset.id = item.id;
+    row.innerHTML = `<span class="fon-play-ico">▶</span><span class="fon-adi">${esc(item.baslik)}</span><button class="fon-sil" title="Sil">✕</button>`;
+    // satıra (ada/ikona) tıklayınca doğrudan bu şarkıyı çal
+    row.querySelector('.fon-adi').onclick = () => fonSec(item.id);
+    row.querySelector('.fon-play-ico').onclick = () => fonSec(item.id);
+    row.querySelector('.fon-sil').onclick = (e) => { e.stopPropagation(); fonSil(item.id); };
     el.appendChild(row);
   });
+}
+// listeden seçilen şarkıyı doğrudan çal
+function fonSec(id){
+  fonPlayerKur();
+  fonAktif = true;
+  // seçilen şarkıyı sıranın başına al ki o çalsın, sonrası shuffle devam etsin
+  if (!fonSirasi.length) shuffleYap();
+  const i = fonSirasi.indexOf(id);
+  if (i >= 0) fonIndex = i; else { fonSirasi.unshift(id); fonIndex = 0; }
+  fonCurrentCal();
+  fonButonGuncelle();
+  fonSonucKapatFn();
 }
 function fonListeVurgu(vid){
   document.querySelectorAll('.fon-item').forEach(r => r.classList.toggle('calan', r.dataset.id === vid));
